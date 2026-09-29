@@ -1,0 +1,121 @@
+//
+//  SongListView.swift
+//  BonOdori
+//
+//  Created by Ringo Wathelet on 2026/06/29.
+//
+import SwiftUI
+import SwiftData
+
+
+struct SongListView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Environment(ColorsModel.self) private var colorsModel
+
+    @Query(sort: \LibrarySong.title) private var songs: [LibrarySong]
+
+    @State private var selectedSongs: Set<UUID> = []
+    @State private var searchText = ""
+    @State private var showSelectedFirst = false
+    
+    var filteredSongs: [LibrarySong] {
+        let filtered: [LibrarySong]
+        if searchText.isEmpty {
+            filtered = songs
+        } else {
+            filtered = songs.filter {
+                $0.title.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+        guard showSelectedFirst else {
+            return filtered
+        }
+        return filtered.sorted { lhs, rhs in
+            let lhsSelected = selectedSongs.contains(lhs.id)
+            let rhsSelected = selectedSongs.contains(rhs.id)
+            if lhsSelected != rhsSelected {
+                return lhsSelected
+            }
+            return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
+        }
+    }
+
+    let practiceSet: PracticeSet
+    
+    var body: some View {
+        ZStack {
+            AppBackground().ignoresSafeArea()
+
+            VStack(spacing: 12) {
+
+                Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
+                    .foregroundStyle(.secondary)
+
+                List {
+                    ForEach(filteredSongs) { song in
+                        Button {
+                            toggle(song)
+                        } label: {
+                            HStack {
+                                Image(systemName:
+                                        selectedSongs.contains(song.id)
+                                        ? "checkmark.circle.fill"
+                                        : "circle")
+                                .foregroundStyle(colorsModel.tickmarkColor)
+
+                                Text(song.title).foregroundStyle(Color.primary)
+
+                                Spacer()
+                            }
+                        }
+                        .listRowBackground(Color.clear)
+                    }
+                }
+                .scrollContentBackground(.hidden)
+                .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
+                .refreshable {
+                    await MusicImporter(modelContext: modelContext)
+                        .synchronizeBonOdoriFolder()
+                }
+            }
+            .padding()
+            .navigationTitle(practiceSet.title)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }.foregroundStyle(Color.primary)
+                }
+                ToolbarItem(placement: .automatic) {
+                    Button {
+                        showSelectedFirst.toggle()
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down")
+                    }
+                }
+            }
+            .onAppear {
+                restoreSelection()
+            }
+        }
+    }
+    
+    func restoreSelection() {
+        selectedSongs.removeAll()
+        for practiceSong in practiceSet.songs {
+            selectedSongs.insert(practiceSong.song.id)
+        }
+    }
+    
+    func toggle(_ song: LibrarySong) {
+        if selectedSongs.contains(song.id) {
+            selectedSongs.remove(song.id)
+            practiceSet.removeSong(song, modelContext: modelContext)
+        } else {
+            selectedSongs.insert(song.id)
+            practiceSet.addSong(song)
+        }
+    }
+    
+}
