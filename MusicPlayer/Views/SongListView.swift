@@ -74,10 +74,6 @@ struct SongListView: View {
                 }
                 .scrollContentBackground(.hidden)
                 .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
-                .refreshable {
-//                    await MusicImporter(modelContext: modelContext)
-//                        .synchronizeBonOdoriFolder()
-                }
             }
             .padding()
             .navigationTitle(practiceSet.title)

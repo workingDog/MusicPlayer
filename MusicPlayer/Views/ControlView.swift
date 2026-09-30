@@ -163,8 +163,15 @@ struct ControlView: View {
                                     playerManager.currentPracticeSong?.persistentModelID ? 1 : 0
                                 )
                                 .font(.title2.bold())
-                            
-                            NiceRow(title: practice.song.title)
+                            VStack {
+                                Text(practice.song.lyrics.artistName ?? "")
+                                Text(practice.song.title)
+                            }
+                            .font(.headline.weight(.bold))
+                            .padding(6)
+                            .padding(.horizontal, 10)
+                            .background(colorsModel.itembackColor)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
                         .frame(alignment: .leading)
                     }
