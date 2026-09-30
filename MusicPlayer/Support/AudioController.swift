@@ -78,6 +78,7 @@ final class AudioController {
     var selectedPreset: Preset {
         didSet {
             defaults.set(selectedPreset.rawValue, forKey: "audioPreset")
+            applyGains(for: selectedPreset)
         }
     }
 
