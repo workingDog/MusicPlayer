@@ -39,12 +39,22 @@ struct ArtistView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 300, height: 300)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(.secondary, lineWidth: 1)
+                        }
                 }
             } else {
                 Image(systemName: "music.quarternote.3")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 300, height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(.secondary, lineWidth: 1)
+                    }
             }
             Text(playerManager.currentSong?.lyrics.artistName ?? "")
             Text(playerManager.currentSong?.lyrics.releaseDate?.formatted(.dateTime.year().month()) ?? "")
