@@ -168,7 +168,7 @@ struct ControlView: View {
                                 Text(practice.song.title)
                             }
                             .font(.headline.weight(.bold))
-                            .padding(6)
+                            .padding(.vertical, 8)
                             .padding(.horizontal, 10)
                             .background(colorsModel.itembackColor)
                             .clipShape(RoundedRectangle(cornerRadius: 10))

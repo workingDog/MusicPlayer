@@ -12,9 +12,9 @@ struct SongListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(ColorsModel.self) private var colorsModel
-
+    
     @Query(sort: \LibrarySong.title) private var songs: [LibrarySong]
-
+    
     @State private var selectedSongs: Set<UUID> = []
     @State private var searchText = ""
     @State private var showSelectedFirst = false
@@ -40,41 +40,56 @@ struct SongListView: View {
             return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
         }
     }
-
+    
     let practiceSet: PracticeSet
     
     var body: some View {
         ZStack {
             AppBackground().ignoresSafeArea()
-
+            
             VStack(spacing: 12) {
-
+                
                 Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
                     .foregroundStyle(.secondary)
-
-                List {
-                    ForEach(filteredSongs) { song in
-                        Button {
-                            toggle(song)
-                        } label: {
-                            HStack {
-                                Image(systemName:
-                                        selectedSongs.contains(song.songid)
-                                        ? "checkmark.circle.fill"
-                                        : "circle")
-                                .foregroundStyle(colorsModel.tickmarkColor)
-
-                                Text(song.title).foregroundStyle(Color.primary)
-
-                                Spacer()
+                
+                ScrollViewReader { proxy in
+                    List {
+                        ForEach(filteredSongs) { song in
+                            Button {
+                                toggle(song)
+                            } label: {
+                                HStack {
+                                    Image(systemName:
+                                            selectedSongs.contains(song.songid)
+                                          ? "checkmark.circle.fill"
+                                          : "circle")
+                                    .foregroundStyle(colorsModel.tickmarkColor)
+                                    
+                                    Text(song.title)
+                                        .foregroundStyle(Color.primary)
+                                    
+                                    Spacer()
+                                }
                             }
+                            .listRowBackground(Color.clear)
+                            .id(song.songid)
                         }
-                        .listRowBackground(Color.clear)
+                    }
+                    .scrollContentBackground(.hidden)
+                    .searchable(
+                        text: $searchText,
+                        placement: .automatic,
+                        prompt: "Search song..."
+                    )
+                    .onChange(of: searchText) { oldValue, newValue in
+                        if !oldValue.isEmpty, newValue.isEmpty,
+                           let firstSong = filteredSongs.first {
+                            proxy.scrollTo(firstSong.songid, anchor: .top)
+                        }
                     }
                 }
-                .scrollContentBackground(.hidden)
-                .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
             }
+            
             .padding()
             .navigationTitle(practiceSet.title)
             .toolbar {
