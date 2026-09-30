@@ -105,6 +105,9 @@ struct SettingsView: View {
                 print(error)
             }
         }
+        .onDisappear {
+            colorsModel.storeSettings()
+        }
     }
 
     func doImportFolders(urls: [URL]) {

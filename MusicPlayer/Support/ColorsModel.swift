@@ -19,6 +19,7 @@ class ColorsModel {
     private static let defaultEqualiserColor = Color(red: 255, green: 185, blue: 45)
     private static let defaultTickmarkColor = Color(red: 0, green: 145, blue: 146)
     private static let defaultToolsColor = Color.primary
+    private static let defaultTextColor = Color.primary
     
     var itembackColor = ColorsModel.defaultItemBackColor
     var backColor = ColorsModel.defaultBackColor
@@ -27,6 +28,7 @@ class ColorsModel {
     var toolsColor = ColorsModel.defaultToolsColor
     var equaliserColor = ColorsModel.defaultEqualiserColor
     var tickmarkColor = ColorsModel.defaultTickmarkColor
+    var textColor = ColorsModel.defaultTextColor
 
     // keys for UserDefaults
     static let keyItemBackColor: String = "itembackColor"
@@ -36,6 +38,7 @@ class ColorsModel {
     static let keytickmarkColor: String = "tickmarkColor"
     static let keytoolsColorColor: String = "toolsColor"
     static let keyEqualiserColor: String = "equaliserColor"
+    static let keyTextColor: String = "textColor"
     
     init() {
         retrieveSettings()
@@ -49,6 +52,7 @@ class ColorsModel {
         print("controlColor", controlColor.rgbString())
         print("equaliserColor", equaliserColor.rgbString())
         print("tickmarkColor", tickmarkColor.rgbString())
+        print("textColor", textColor.rgbString())
         print()
     }
     
@@ -74,6 +78,7 @@ class ColorsModel {
         saveColor(tickmarkColor, key: ColorsModel.keytickmarkColor)
         saveColor(toolsColor, key: ColorsModel.keytoolsColorColor)
         saveColor(equaliserColor, key: ColorsModel.keyEqualiserColor)
+        saveColor(textColor, key: ColorsModel.keyTextColor)
         
  //       doPrint()
     }
@@ -100,6 +105,9 @@ class ColorsModel {
         
         equaliserColor = retrieveColorFor(ColorsModel.keyEqualiserColor)
             ?? ColorsModel.defaultEqualiserColor
+        
+        textColor = retrieveColorFor(ColorsModel.keyTextColor)
+            ?? ColorsModel.defaultTextColor
     }
     
     func saveColor(_ color: Color, key: String) {

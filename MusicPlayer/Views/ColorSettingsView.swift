@@ -73,13 +73,26 @@ struct ColorSettingsView: View {
                     Spacer()
                 }
                 HStack {
-                    Text("List of playlist background ")
+                    Text("Playlist background ")
                     Image(systemName: "list.bullet")
                         .font(.title)
                         .foregroundStyle(colorsModel.itembackColor)
                         .frame(width: size, height: size)
                         .overlay {
                             ColorPicker("", selection: $colorsModel.itembackColor)
+                                .labelsHidden()
+                                .colorMultiply(.clear)
+                        }
+                    Spacer()
+                }
+                HStack {
+                    Text("Playlist text")
+                    Image(systemName: "textformat.characters.dottedunderline")
+                        .font(.title)
+                        .foregroundStyle(colorsModel.textColor)
+                        .frame(width: size, height: size)
+                        .overlay {
+                            ColorPicker("", selection: $colorsModel.textColor)
                                 .labelsHidden()
                                 .colorMultiply(.clear)
                         }

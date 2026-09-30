@@ -52,10 +52,11 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(practiceSet.title)
                                     .font(.headline)
+                                    .foregroundStyle(colorsModel.textColor)
                                 
                                 Text("\(practiceSet.songs.count) songs")
                                     .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(colorsModel.textColor)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }

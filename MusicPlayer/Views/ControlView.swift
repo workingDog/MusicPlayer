@@ -62,7 +62,7 @@ struct ControlView: View {
             }
             .ignoresSafeArea(.container, edges: .bottom)
         }
-        .fullScreenCover(isPresented: $showSongList, onDismiss: checkPlaying) {
+        .fullScreenCover(isPresented: $showSongList) {
             NavigationStack {
                 SongListView(practiceSet: practiceSet)
                     .environment(colorsModel)
@@ -118,7 +118,6 @@ struct ControlView: View {
         }
         .onAppear {
             appState.selectedPracticeSet = practiceSet
-            playerManager.state = .stopped
             playerManager.onSongFinished = playNextSong
             lastSetId = practiceSet.id.uuidString
         }
@@ -141,23 +140,6 @@ struct ControlView: View {
         sorted.move(fromOffsets: source, toOffset: destination)
         for (index, song) in sorted.enumerated() {
             song.order = index
-        }
-    }
-    
-    func reset() {
-        playerManager.stop()
-        playerManager.currentPracticeSong = nil
-        appState.selectedPracticeSong = nil
-        appState.isShowingPlayer = false
-    }
-    
-    func checkPlaying() {
-        if let song = playerManager.currentPracticeSong?.song,
-           !practiceSet.contains(song) {
-            reset()
-        }
-        if playerManager.currentPracticeSong == nil {
-            playerManager.currentPracticeSong = practiceSet.orderedSongs.first
         }
     }
     
