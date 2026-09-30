@@ -20,6 +20,8 @@ enum PlayerState: Equatable {
 @MainActor
 @Observable
 final class PlayerManager {
+    
+    let audio = AudioController()
 
     var currentSong: LibrarySong?
     private var loadedSong: LibrarySong?
@@ -59,8 +61,6 @@ final class PlayerManager {
         get { audio.selectedPreset }
         set { audio.apply(newValue)}
     }
-
-    let audio = AudioController()
 
     private var securityScopedURL: URL?
     

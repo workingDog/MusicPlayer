@@ -86,7 +86,7 @@ struct ColorSettingsView: View {
                     Spacer()
                 }
                 HStack {
-                    Text("Playlist text")
+                    Text("Playlist text ")
                     Image(systemName: "textformat.characters.dottedunderline")
                         .font(.title)
                         .foregroundStyle(colorsModel.textColor)

@@ -63,7 +63,7 @@ struct HomeView: View {
                             .padding(8)
                             .background(appState.selectedPracticeSet == practiceSet
                                         ? colorsModel.itembackColor
-                                        : colorsModel.itembackColor.opacity(0.5))
+                                        : colorsModel.itembackColor.opacity(0.3))
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 10).stroke(.black, lineWidth: 1)
