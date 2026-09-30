@@ -47,11 +47,11 @@ struct NewPracticeSetView: View {
                                 toggle(song)
                             } label: {
                                 HStack {
-                                    Image(systemName: selectedSongs.contains(song.id)
+                                    Image(systemName: selectedSongs.contains(song.songid)
                                           ? "checkmark.circle.fill"
                                           : "circle")
                                     .font(.title2)
-                                    .foregroundStyle(selectedSongs.contains(song.id)
+                                    .foregroundStyle(selectedSongs.contains(song.songid)
                                                      ? colorsModel.tickmarkColor
                                                      : .secondary
                                     )
@@ -90,17 +90,17 @@ struct NewPracticeSetView: View {
     }
     
     func toggle(_ song: LibrarySong) {
-        if selectedSongs.contains(song.id) {
-            selectedSongs.remove(song.id)
+        if selectedSongs.contains(song.songid) {
+            selectedSongs.remove(song.songid)
         } else {
-            selectedSongs.insert(song.id)
+            selectedSongs.insert(song.songid)
         }
     }
     
     func savePracticeSet() {
         newSet.created = .now
         newSet.modified = .now
-        for song in songs where selectedSongs.contains(song.id) {
+        for song in songs where selectedSongs.contains(song.songid) {
             newSet.addSong(song)
         }
         modelContext.insert(newSet)

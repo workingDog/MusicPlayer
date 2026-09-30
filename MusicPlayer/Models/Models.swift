@@ -10,39 +10,70 @@ import SwiftData
 
 
 @Model
-final class LibrarySong: Identifiable {
+final class LyricsModel {
+    @Attribute(.unique) var modelId = UUID()
+
+    var lyricID: Int?
     
-    @Attribute(.unique) var id = UUID()
+    var trackName: String?
+    var artistName: String?
+    var albumName: String?
+    var duration: Double?
+    var instrumental: Bool?
+    var plainLyrics: String?
+    
+    var releaseDate: Date?
+    var imageData: Data?  // image of the artist cover
+    
+    init() { }
+    
+    init(lyricID: Int? = nil, trackName: String? = nil, artistName: String? = nil, albumName: String? = nil, duration: Double? = nil, instrumental: Bool? = nil, plainLyrics: String? = nil, releaseDate: Date? = nil, imageData: Data? = nil) {
+
+        self.lyricID = lyricID
+        self.trackName = trackName
+        self.artistName = artistName
+        self.albumName = albumName
+        self.duration = duration
+        self.instrumental = instrumental
+        self.plainLyrics = plainLyrics
+        self.releaseDate = releaseDate
+        self.imageData = imageData
+    }
+    
+    init(_ lyrics: Lyrics) {
+        self.lyricID = lyrics.id
+        self.trackName = lyrics.trackName
+        self.artistName = lyrics.artistName
+        self.albumName = lyrics.albumName
+        self.duration = lyrics.duration
+        self.instrumental = lyrics.instrumental
+        self.plainLyrics = lyrics.plainLyrics
+        self.releaseDate = nil
+        self.imageData = nil
+    }
+
+}
+
+@Model
+final class LibrarySong {
+
+    @Attribute(.unique) var songid = UUID()
     
     var title: String
     var duration: Double
-    var sha256: String
     var filename: String
-    var bookmarkData: Data?
-    var isExternal: Bool = false   // false for files in BonOdori folder, true for external files
-
-    init(
-        title: String,
-        duration: Double,
-        sha256: String,
-        filename: String,
-        bookmarkData: Data? = nil,
-        isExternal: Bool = false
-    ) {
-        self.title = title
-        self.duration = duration
-        self.sha256 = sha256
-        self.filename = filename
-        self.bookmarkData = bookmarkData
-        self.isExternal = isExternal
-    }
+    var bookmark: Data
+    var isFavorite: Bool = false
     
-    var externalURL: URL? {
-        guard isExternal, let bookmarkData else { return nil }
+    @Relationship(deleteRule: .cascade) var lyrics: LyricsModel
+
+    @Relationship var folder: MusicFolder?
+
+    var fileURL: URL? {
         do {
             var isStale = false
             let url = try URL(
-                resolvingBookmarkData: bookmarkData,
+                resolvingBookmarkData: bookmark,
                 options: [],
                 relativeTo: nil,
                 bookmarkDataIsStale: &isStale
@@ -53,42 +84,93 @@ final class LibrarySong: Identifiable {
             return nil
         }
     }
- 
+    
+    init(
+        title: String,
+        duration: Double,
+        filename: String,
+        bookmark: Data,
+        folder: MusicFolder,
+        lyrics: LyricsModel = LyricsModel(),
+        isFavorite: Bool = false
+    ) {
+        self.title = title
+        self.duration = duration
+        self.filename = filename
+        self.bookmark = bookmark
+        self.folder = folder
+        self.lyrics = lyrics
+        self.isFavorite = isFavorite
+    }
+
 }
 
 extension LibrarySong {
 
-    var fileURL: URL {
-        FileManager.default.urls(
-            for: .documentDirectory,
-            in: .userDomainMask).first!
-            .appendingPathComponent(filename)
-    }
-    
     func withFileURL<T>(_ body: (URL) throws -> T) throws -> T {
-        let url: URL
-        if isExternal {
-            guard let externalURL else {
-                throw NSError(
-                    domain: "LibrarySong",
-                    code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "Could not resolve external file."]
-                )
-            }
-            url = externalURL
-        } else {
-            url = fileURL
+        var stale = false
+        let url = try URL(
+            resolvingBookmarkData: bookmark,
+            options: [],
+            relativeTo: nil,
+            bookmarkDataIsStale: &stale
+        )
+        guard url.startAccessingSecurityScopedResource() else {
+            throw CocoaError(.fileReadNoPermission)
+        }
+        defer {
+            url.stopAccessingSecurityScopedResource()
         }
         return try body(url)
     }
-
-    func deleteFile() throws {
-        let fm = FileManager.default
-        if fm.fileExists(atPath: fileURL.path) {
-            try fm.removeItem(at: fileURL)
+    
+    func searchTerm() -> String {
+        var searchTerm = title
+        if let url = URL(string: filename) {
+            let folderName = url.deletingLastPathComponent().lastPathComponent
+            searchTerm = folderName + " " + title
         }
+        return searchTerm
     }
     
+    func folderName() -> String {
+        if let url = URL(string: filename) {
+            return url.deletingLastPathComponent().lastPathComponent
+        }
+        return ""
+    }
+     
+}
+
+@Model
+final class MusicFolder {
+
+    @Attribute(.unique) var path: String
+
+    var name: String
+
+    @Relationship(deleteRule: .cascade) var songs: [LibrarySong] = []
+
+    @Relationship(inverse: \MusicFolder.parent) var children: [MusicFolder] = []
+
+    var parent: MusicFolder?
+
+    init(path: String, name: String) {
+        self.path = path
+        self.name = name
+    }
+}
+
+extension MusicFolder {
+
+    var outlineChildren: [MusicFolder]? {
+        children.isEmpty ? nil : children
+    }
+    
+    var totalSongCount: Int {
+        songs.count + children.reduce(0) { $0 + $1.totalSongCount }
+    }
+
 }
 
 @Model

@@ -25,6 +25,10 @@ final class PlayerManager {
     private var loadedSong: LibrarySong?
 
     var state: PlayerState = .stopped
+    
+    var currentPracticeSong: PracticeSong?
+
+    var onSongFinished: (() -> Void)?
 
     var playbackRate: Float {
         get { audio.playbackRate }

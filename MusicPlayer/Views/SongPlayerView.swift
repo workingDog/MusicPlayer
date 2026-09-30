@@ -94,7 +94,9 @@ struct SongPlayerView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .onChange(of: playerManager.currentPracticeSong?.id) {
             if playerManager.currentPracticeSong != nil {
-                playerManager.setSong(playerManager.currentPracticeSong!)
+                playerManager.setSong(
+                    playerManager.currentPracticeSong!.song
+                )
             }
             else {
                 playerManager.currentPracticeSong = nil

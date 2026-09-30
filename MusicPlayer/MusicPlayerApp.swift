@@ -35,7 +35,7 @@ struct MusicPlayerApp: App {
         }
         let storeURL = appSupportDir.appending(path: "MusicPlayer.sqlite")
         print("\n---> database at: \(storeURL.absoluteString)\n")
-        let schema = Schema([LibrarySong.self, PracticeSet.self, PracticeSong.self])
+        let schema = Schema([LibrarySong.self, PracticeSet.self, PracticeSong.self, MusicFolder.self, LyricsModel.self])
         let config = ModelConfiguration(schema: schema, url: storeURL)
         do {
             return try ModelContainer(for: schema, configurations: config)
@@ -52,17 +52,6 @@ struct MusicPlayerApp: App {
                 .environment(appState)
                 .environment(playerManager)
                 .environment(\.locale, Locale(identifier: appLanguage))
-                .onOpenURL { url in
-                    Task {
-                        do {
-                            let importer = MusicImporter(modelContext: sharedModelContainer.mainContext)
-                            let _ = try importer.copyToBonOdoriFolder(from: url)
-                            await importer.synchronizeBonOdoriFolder()
-                        } catch {
-                            print(error)
-                        }
-                    }
-                }
                 .preferredColorScheme(.light)
         }
         .modelContainer(sharedModelContainer)
@@ -70,3 +59,10 @@ struct MusicPlayerApp: App {
     
 }
 
+/*
+ 
+ /Users/ringo/Library/Containers/com.ringow.MusicPlayer/Data/Library/
+ 
+ /Users/ringo/Library/Containers/com.ringow.MusicPlayer/Data/Library/Application%20Support/MusicPlayer.sqlite
+ 
+ */

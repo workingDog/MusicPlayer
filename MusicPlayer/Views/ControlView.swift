@@ -23,7 +23,7 @@ struct ControlView: View {
     @State private var showEditSheet = false
     @State private var autoPlayNext = false
     
-    private let playbackRates: [PlaybackSpeed] = [.seventy, .eightyFive, .one, .oneFifteen, .oneThirty]
+    private let playbackRates: [String] = ["1"]
     
     var body: some View {
         @Bindable var playerManager = playerManager
@@ -80,46 +80,25 @@ struct ControlView: View {
                 }
             }
             ToolbarItem(placement: .automatic) {
-#if targetEnvironment(macCatalyst)
+
                 Menu {
-                    ForEach(playbackRates) { rate in
+                    ForEach(playbackRates, id: \.self) { rate in
                         Button {
-                            playerManager.playbackRate = rate
+                            //...
                         } label: {
-                            Text(rate.title) +
-                            (playerManager.playbackRate == rate
-                             ? Text(verbatim: "  ✔︎")
-                             : Text(verbatim: ""))
+                            Text("xxxx")
                         }
                     }
                 } label: {
                     Image(systemName: "speedometer")
                 }
-#else
-                Menu {
-                    ForEach(playbackRates) { rate in
-                        Button {
-                            playerManager.playbackRate = rate
-                        } label: {
-                            HStack {
-                                Text(rate.title)
-                                if playerManager.playbackRate == rate {
-                                    Image(systemName: "checkmark")
-                                }
-                            }
-                        }
-                    }
-                } label: {
-                    Image(systemName: "speedometer")
-                }
-#endif
             }
             
         }
         .background(colorsModel.gradient.ignoresSafeArea())
         .onChange(of: playerManager.currentPracticeSong?.song.id) {
             if let song = playerManager.currentPracticeSong {
-                playerManager.setSong(song)
+                playerManager.setSong(song.song)
                 if autoPlayNext {
                     autoPlayNext = false
                     playerManager.play()

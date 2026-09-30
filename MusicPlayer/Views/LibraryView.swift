@@ -41,8 +41,8 @@ struct LibraryView: View {
             return filtered
         }
         return filtered.sorted { lhs, rhs in
-            let lhsSelected = selectedSongs.contains(lhs.id)
-            let rhsSelected = selectedSongs.contains(rhs.id)
+            let lhsSelected = selectedSongs.contains(lhs.songid)
+            let rhsSelected = selectedSongs.contains(rhs.songid)
             if lhsSelected != rhsSelected {
                 return lhsSelected
             }
@@ -63,11 +63,11 @@ struct LibraryView: View {
                                 toggle(song)
                             } label: {
                                 HStack {
-                                    Image(systemName: selectedSongs.contains(song.id)
+                                    Image(systemName: selectedSongs.contains(song.songid)
                                           ? "checkmark.circle.fill"
                                           : "circle")
                                     .font(.title2)
-                                    .foregroundStyle(selectedSongs.contains(song.id)
+                                    .foregroundStyle(selectedSongs.contains(song.songid)
                                                      ? colorsModel.tickmarkColor
                                                      : .secondary
                                     )
@@ -90,8 +90,8 @@ struct LibraryView: View {
                 .scrollContentBackground(.hidden)
                 .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
                 .refreshable {
-                    await MusicImporter(modelContext: modelContext)
-                        .synchronizeBonOdoriFolder()
+//                    await MusicImporter(modelContext: modelContext)
+//                        .synchronizeBonOdoriFolder()
                 }
             }
         }
@@ -132,7 +132,7 @@ struct LibraryView: View {
             do {
                 let urls = try result.get()
                 if isExternalSong {
-                    doExternalImport(urls: urls)
+  //                  doExternalImport(urls: urls)
                 } else {
                     doImport(urls: urls)
                 }
@@ -175,8 +175,8 @@ struct LibraryView: View {
     
     func selectedSongsURLs() -> [URL] {
         songs
-            .filter { selectedSongs.contains($0.id) }
-            .map(\.fileURL)
+            .filter { selectedSongs.contains($0.songid) }
+            .map(\.fileURL!)
             .filter { FileManager.default.fileExists(atPath: $0.path) }
     }
     
@@ -187,10 +187,10 @@ struct LibraryView: View {
     }
     
     func toggle(_ song: LibrarySong) {
-        if selectedSongs.contains(song.id) {
-            selectedSongs.remove(song.id)
+        if selectedSongs.contains(song.songid) {
+            selectedSongs.remove(song.songid)
         } else {
-            selectedSongs.insert(song.id)
+            selectedSongs.insert(song.songid)
         }
     }
     
@@ -201,36 +201,22 @@ struct LibraryView: View {
     }
     
     func delete(_ song: LibrarySong) {
-        selectedSongs.remove(song.id)
-        MusicImporter(modelContext: modelContext).delete(song)
+        selectedSongs.remove(song.songid)
+  //      MusicImporter(modelContext: modelContext).delete(song)
         songToDelete = nil
     }
     
     func doImport(urls: [URL]) {
-        Task {
-            let importer = MusicImporter(modelContext: modelContext)
-            for url in urls {
-                do {
-                    let _ = try importer.copyToBonOdoriFolder(from: url)
-                } catch {
-                    print("Folder import error:", error)
-                }
-            }
-            await importer.synchronizeBonOdoriFolder()
-        }
+//        Task {
+//            let importer = MusicImporter(modelContext: modelContext)
+//            for url in urls {
+//                do {
+// //                   let _ = try importer.copyToBonOdoriFolder(from: url)
+//                } catch {
+//                    print("Folder import error:", error)
+//                }
+//            }
+// //           await importer.synchronizeBonOdoriFolder()
+//        }
     }
-
-    func doExternalImport(urls: [URL]) {
-        Task {
-            let importer = MusicImporter(modelContext: modelContext)
-            for url in urls {
-                do {
-                    try await importer.importExternalFile(from: url)
-                } catch {
-                    print("File import error:", error)
-                }
-            }
-        }
-    }
-    
 }

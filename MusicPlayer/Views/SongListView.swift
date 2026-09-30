@@ -32,8 +32,8 @@ struct SongListView: View {
             return filtered
         }
         return filtered.sorted { lhs, rhs in
-            let lhsSelected = selectedSongs.contains(lhs.id)
-            let rhsSelected = selectedSongs.contains(rhs.id)
+            let lhsSelected = selectedSongs.contains(lhs.songid)
+            let rhsSelected = selectedSongs.contains(rhs.songid)
             if lhsSelected != rhsSelected {
                 return lhsSelected
             }
@@ -59,7 +59,7 @@ struct SongListView: View {
                         } label: {
                             HStack {
                                 Image(systemName:
-                                        selectedSongs.contains(song.id)
+                                        selectedSongs.contains(song.songid)
                                         ? "checkmark.circle.fill"
                                         : "circle")
                                 .foregroundStyle(colorsModel.tickmarkColor)
@@ -75,8 +75,8 @@ struct SongListView: View {
                 .scrollContentBackground(.hidden)
                 .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
                 .refreshable {
-                    await MusicImporter(modelContext: modelContext)
-                        .synchronizeBonOdoriFolder()
+//                    await MusicImporter(modelContext: modelContext)
+//                        .synchronizeBonOdoriFolder()
                 }
             }
             .padding()
@@ -104,16 +104,16 @@ struct SongListView: View {
     func restoreSelection() {
         selectedSongs.removeAll()
         for practiceSong in practiceSet.songs {
-            selectedSongs.insert(practiceSong.song.id)
+            selectedSongs.insert(practiceSong.song.songid)
         }
     }
     
     func toggle(_ song: LibrarySong) {
-        if selectedSongs.contains(song.id) {
-            selectedSongs.remove(song.id)
+        if selectedSongs.contains(song.songid) {
+            selectedSongs.remove(song.songid)
             practiceSet.removeSong(song, modelContext: modelContext)
         } else {
-            selectedSongs.insert(song.id)
+            selectedSongs.insert(song.songid)
             practiceSet.addSong(song)
         }
     }
