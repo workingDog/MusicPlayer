@@ -102,12 +102,15 @@ struct ControlView: View {
         .task {
             await findArtistAndLyrics()
         }
-        .onChange(of: playerManager.currentPracticeSong?.song.id) {
+        .onChange(of: playerManager.currentPracticeSong?.song.songid) {
             if let song = playerManager.currentPracticeSong {
                 playerManager.setSong(song.song)
                 if autoPlayNext {
                     autoPlayNext = false
                     playerManager.play()
+                }
+                Task {
+                    await findArtistAndLyrics()
                 }
             } else {
                 playerManager.pause()
@@ -115,11 +118,6 @@ struct ControlView: View {
         }
         .onAppear {
             appState.selectedPracticeSet = practiceSet
-            if let firstSong = practiceSet.orderedSongs.first {
-                playerManager.currentPracticeSong = firstSong
-            } else {
-                playerManager.currentPracticeSong = nil
-            }
             playerManager.state = .stopped
             playerManager.onSongFinished = playNextSong
             lastSetId = practiceSet.id.uuidString
@@ -212,8 +210,7 @@ struct ControlView: View {
             print("----> ControlView already have the info")
             return
         }
- 
-        print("----> ControlView getting the lyrics title: \(song.title) folder: \(song.folderName())")
+
         // get the lyrics first
         do {
             let lyrics = try await client.lyrics(
@@ -228,8 +225,7 @@ struct ControlView: View {
         } catch {
             print("ControlView LRCLIB lookup lyrics:", error)
         }
-        
-        print("----> ControlView getting the artwork")
+
         // get the artwork
         do {
             var term = song.searchTerm()

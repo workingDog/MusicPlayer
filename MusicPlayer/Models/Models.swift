@@ -201,7 +201,7 @@ extension PracticeSet {
     }
     
     func contains(_ song: LibrarySong) -> Bool {
-        songs.contains { $0.song.id == song.id }
+        songs.contains { $0.song.songid == song.songid }
     }
     
     func addSong(_ song: LibrarySong) {
@@ -214,8 +214,8 @@ extension PracticeSet {
     }
     
     func removeSong(_ song: LibrarySong, modelContext: ModelContext) {
-        let removed = songs.filter { $0.song.id == song.id }
-        songs.removeAll { $0.song.id == song.id }
+        let removed = songs.filter { $0.song.songid == song.songid }
+        songs.removeAll { $0.song.songid == song.songid }
         for practiceSong in removed {
             modelContext.delete(practiceSong)
         }
