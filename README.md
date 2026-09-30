@@ -1,5 +1,4 @@
 # MusicPlayer
 
-
-**# MusicPlayer** is a clean music player designed specifically for plying y music collection, the the SSD drive.
+**# MusicPlayer** is a music player for playing my music collection on the SSD drive.
 
