@@ -5,133 +5,66 @@
 //  Created by Ringo Wathelet on 2026/06/29.
 //
 import Foundation
-import SwiftData
-import CryptoKit
-import UIKit
 import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
+import AVKit
+import AVFoundation
+import MediaPlayer
+import CryptoKit
 
 
-struct MusicImporter {
+final class MusicImporter {
     let modelContext: ModelContext
+
+    private var importedSongCount = 0
     
     static let supportedExtensions: Set<String> = [
         "mp3", "m4a", "aac", "wav", "aiff", "caf", "flac"
     ]
-    static let demoSongs = ["日本橋音頭の例", "東京音頭の例"]
     
-    func copyToBonOdoriFolder(from sourceURL: URL) throws -> URL {
-        let accessed = sourceURL.startAccessingSecurityScopedResource()
+    static let manifestFile = "music-manifest.json"
+    
+    init(modelContext: ModelContext) throws {
+        self.modelContext = modelContext
+    }
+    
+    func importSong(from sourceURL: URL) async throws -> Bool {
+        let accessing = sourceURL.startAccessingSecurityScopedResource()
         defer {
-            if accessed {
+            if accessing {
                 sourceURL.stopAccessingSecurityScopedResource()
             }
         }
+
+#if os(macOS)
+        let bookmark = try sourceURL.bookmarkData(
+            options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
+            includingResourceValuesForKeys: nil,
+            relativeTo: nil
+        )
+#else
+        let bookmark = try sourceURL.bookmarkData()
+#endif
         
-        let fileManager = FileManager.default
+        let title = sourceURL.deletingPathExtension().lastPathComponent
+        let importedFolder = generalFolder()
         
-        guard let documents = fileManager.urls(for: .documentDirectory,in: .userDomainMask).first else {
-            throw CocoaError(.fileNoSuchFile)
-        }
+        let song = LibrarySong(
+            title: title,
+            duration: 0,
+            filename: sourceURL.path,
+            bookmark: bookmark,
+            folder: importedFolder,
+            lyrics: LyricsModel(),
+            isFavorite: true
+        )
         
-        var destinationURL = documents.appendingPathComponent(sourceURL.lastPathComponent)
+        modelContext.insert(song)
+
+        try modelContext.save()
         
-        if fileManager.fileExists(atPath: destinationURL.path) {
-            let base = sourceURL.deletingPathExtension().lastPathComponent
-            let ext = sourceURL.pathExtension
-            var number = 2
-            
-            repeat {
-                destinationURL = documents.appendingPathComponent("\(base) \(number).\(ext)")
-                number += 1
-            } while fileManager.fileExists(atPath: destinationURL.path)
-        }
-        
-        try fileManager.copyItem(at: sourceURL, to: destinationURL)
-        
-        return destinationURL
-    }
-    
-    func synchronizeBonOdoriFolder() async {
-        let descriptor = FetchDescriptor<LibrarySong>(sortBy: [SortDescriptor(\.title)])
-        let songs = (try? modelContext.fetch(descriptor)) ?? []
-        
-        let fileManager = FileManager.default
-        guard let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            return
-        }
-        
-        do {
-            let urls = try fileManager.contentsOfDirectory(
-                at: documents,
-                includingPropertiesForKeys: [.isDirectoryKey]
-            )
-            
-            let audioFiles = try urls.filter { url in
-                let values = try url.resourceValues(forKeys: [.isDirectoryKey])
-                return values.isDirectory != true &&
-                Self.supportedExtensions.contains(url.pathExtension.lowercased())
-            }
-            
-            let existingByFilename = Dictionary(
-                uniqueKeysWithValues: songs.map { ($0.filename, $0) }
-            )
-            
-            var filenamesSeen = Set<String>()
-            
-            for url in audioFiles {
-                let filename = url.lastPathComponent
-                filenamesSeen.insert(filename)
-                
-                if let song = existingByFilename[filename] {
-                    let hash = try Utility.sha256(of: url)
-                    if song.sha256 != hash {
-                        song.sha256 = hash
-                    }
-                } else {
-                    let hash = try Utility.sha256(of: url)
-                    let duration = try await url.audioDuration()
-                    let song = LibrarySong(
-                        title: url.deletingPathExtension().lastPathComponent,
-                        duration: duration,
-                        sha256: hash,
-                        filename: filename,
-                        bookmarkData: nil,
-                        isExternal: false
-                    )
-                    modelContext.insert(song)
-                }
-            }
-            
-            for song in songs where !song.isExternal {
-                if !filenamesSeen.contains(song.filename) {
-                    modelContext.delete(song)
-                }
-            }
-            
-            if modelContext.hasChanges {
-                try modelContext.save()
-            }
-            
-        } catch {
-            print("BonOdori synchronization error:", error)
-        }
-    }
-    
-    func storeDemoSongs() throws {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        
-        for name in MusicImporter.demoSongs {
-            guard let sourceURL = Bundle.main.url(forResource: name, withExtension: "mp3") else {
-                print("Missing bundled file \(name).mp3")
-                continue
-            }
-            let destinationURL = documents.appendingPathComponent("\(name).mp3")
-            // Don't overwrite if the user already has the file.
-            guard !FileManager.default.fileExists(atPath: destinationURL.path) else {
-                continue
-            }
-            try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
-        }
+        return true
     }
     
     func readTheFile(_ fileUrl: URL) -> Data? {
@@ -140,36 +73,18 @@ struct MusicImporter {
                 print("file does not exist at: \(fileUrl.path)")
                 return nil
             }
-            let data = try Data(contentsOf: fileUrl)
-            return data
+            
+            return try Data(contentsOf: fileUrl)
         } catch {
             print(error)
-        }
-        return nil
-    }
-    
-    func delete(_ song: LibrarySong) {
-        do {
-            let descriptor = FetchDescriptor<PracticeSet>()
-            let practiceSets = try modelContext.fetch(descriptor)
-            for practiceSet in practiceSets {
-                practiceSet.removeSong(song, modelContext: modelContext)
-            }
-            // do not delete the audio file for external songs
-            if !song.isExternal {
-                // Delete the actual audio file first.
-                try song.deleteFile()
-            }
-            // Then remove the metadata.
-            modelContext.delete(song)
-            try modelContext.save()
-        } catch {
-            print(error)
+            return nil
         }
     }
     
-    // not in use
-    func importExternalFile(from url: URL) async throws {
+    func importFolder(at url: URL, parent: MusicFolder?) async throws -> MusicFolder? {
+        let folder = MusicFolder(path: url.path, name: url.lastPathComponent)
+        folder.parent = parent
+        
         let accessing = url.startAccessingSecurityScopedResource()
         defer {
             if accessing {
@@ -177,28 +92,142 @@ struct MusicImporter {
             }
         }
         
-        let bookmarkData = try url.bookmarkData(
-            options: [],
-            includingResourceValuesForKeys: nil,
-            relativeTo: nil
+        let contents = try FileManager.default.contentsOfDirectory(
+            at: url,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
         )
         
-        let hash = try Utility.sha256(of: url)
-        let duration = try await url.audioDuration()
+        var importedSubfolders: [MusicFolder] = []
         
-        let title = url.deletingPathExtension().lastPathComponent
+        for childURL in contents {
+            do {
+                let values = try childURL.resourceValues(forKeys: [.isDirectoryKey])
+                guard values.isDirectory == true else {
+                    continue
+                }
+                if let subfolder = try await importFolder(at: childURL, parent: folder) {
+                    importedSubfolders.append(subfolder)
+                }
+            } catch {
+                print("---> FOLDER IMPORT FAILED: \(childURL.path)")
+                print("---> ERROR: \(error)")
+            }
+        }
         
-        let song = LibrarySong(
-            title: title,
-            duration: duration,
-            sha256: hash,
-            filename: url.lastPathComponent,
-            bookmarkData: bookmarkData,
-            isExternal: true
+        var importedSongs: [LibrarySong] = []
+        
+        for fileURL in contents {
+            do {
+                let values = try fileURL.resourceValues(forKeys: [.isDirectoryKey])
+                guard values.isDirectory != true else {
+                    continue
+                }
+                let ext = fileURL.pathExtension.lowercased()
+                guard Self.supportedExtensions.contains(ext) else {
+                    continue
+                }
+                
+#if os(macOS)
+                let bookmark = try fileURL.bookmarkData(
+                    options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
+                    includingResourceValuesForKeys: nil,
+                    relativeTo: nil
+                )
+#else
+                let bookmark = try fileURL.bookmarkData()
+#endif
+
+                let song = LibrarySong(
+                    title: fileURL.deletingPathExtension().lastPathComponent,
+                    duration: 0,
+                    filename: fileURL.path,
+                    bookmark: bookmark,
+                    folder: folder,
+                    lyrics: LyricsModel(),
+                    isFavorite: false
+                )
+                
+                importedSongs.append(song)
+                importedSongCount += 1
+                
+                if importedSongCount % 100 == 0 {
+                    print("---> importedSongCount: \(importedSongCount)")
+                }
+                
+            } catch {
+                print("---> IMPORT FAILED: \(fileURL.path)")
+                print("---> ERROR: \(error)")
+            }
+        }
+        
+        guard !importedSongs.isEmpty || !importedSubfolders.isEmpty else {
+            return nil
+        }
+
+        for song in importedSongs {
+            song.folder = folder
+            modelContext.insert(song)
+        }
+        
+        modelContext.insert(folder)
+        
+        return folder
+    }
+    
+    func generalFolder() -> MusicFolder {
+        let importedPath = "__IMPORTED_SONGS__"
+        
+        do {
+            let descriptor = FetchDescriptor<MusicFolder>(
+                predicate: #Predicate {  $0.path == importedPath }
+            )
+            
+            if let existing = try modelContext.fetch(descriptor).first {
+                return existing
+            }
+            
+            let folder = MusicFolder(path: importedPath, name: "Imported Songs")
+            
+            modelContext.insert(folder)
+            return folder
+        } catch {
+            print(error)
+            
+            return MusicFolder(
+                path: importedPath,
+                name: "Imported Songs"
+            )
+        }
+    }
+    
+    func importFolderContents(at url: URL) async throws -> [MusicFolder] {
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer {
+            if accessing {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        let contents = try FileManager.default.contentsOfDirectory(
+            at: url,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
         )
         
-        modelContext.insert(song)
-        try modelContext.save()
+        var importedFolders: [MusicFolder] = []
+        
+        for childURL in contents {
+            let values = try childURL.resourceValues(forKeys: [.isDirectoryKey])
+            guard values.isDirectory == true else {
+                continue
+            }
+            if let folder = try await importFolder(at: childURL, parent: nil) {
+                importedFolders.append(folder)
+            }
+        }
+        
+        return importedFolders
     }
     
 }

@@ -17,64 +17,26 @@ enum PlayerState: Equatable {
     case paused
 }
 
-enum PlaybackSpeed: Int, CaseIterable, Identifiable {
-    case seventy = 70
-    case eightyFive = 85
-    case one = 100
-    case oneFifteen = 115
-    case oneThirty = 130
-
-    var id: Self { self }
-
-    var value: Float {
-        Float(rawValue) / 100.0
-    }
-
-    var title: LocalizedStringKey {
-        switch self {
-            case .seventy:    "Very Slow"
-            case .eightyFive: "Slow"
-            case .one:        "Normal"
-            case .oneFifteen: "Fast"
-            case .oneThirty:  "Very Fast"
-        }
-    }
-    
-    var symbol: String {
-        switch self {
-            case .seventy:    "tortoise.fill"
-            case .eightyFive: "tortoise"
-            case .one:        "play.fill"
-            case .oneFifteen: "hare"
-            case .oneThirty:  "hare.fill"
-        }
-    }
-}
-
 @MainActor
 @Observable
-final class PlayerManager: NSObject, AVAudioPlayerDelegate {
-    
-    var currentPracticeSong: PracticeSong?
+final class PlayerManager {
+
+    var currentSong: LibrarySong?
+    private var loadedSong: LibrarySong?
 
     var state: PlayerState = .stopped
-    
-    var onSongFinished: (() -> Void)?
-    
-    private var externalFileURL: URL?
-    
-    var playbackRate: PlaybackSpeed = .one {
-        didSet {
-            player?.rate = playbackRate.value
-        }
+
+    var playbackRate: Float {
+        get { audio.playbackRate }
+        set { audio.playbackRate = newValue }
     }
-    
+
     var currentTime: TimeInterval {
-        player?.currentTime ?? 0
+        audio.currentTime
     }
 
     var duration: TimeInterval {
-        player?.duration ?? 0
+        audio.duration
     }
 
     var progress: Double {
@@ -85,113 +47,106 @@ final class PlayerManager: NSObject, AVAudioPlayerDelegate {
     var isPlaying: Bool {
         state == .playing
     }
-    
-    private var player: AVAudioPlayer?
 
-    override init() {
-        super.init()
-        configureAudioSession()
+    var isCurrentSongLoaded: Bool {
+        loadedSong === currentSong
     }
+
+    var equalizerBands: [Band] {
+        audio.bands
+    }
+
+    var selectedPreset: Preset {
+        get {
+            audio.selectedPreset
+        }
+        set {
+            audio.apply(newValue)
+        }
+    }
+
+    let audio = AudioController()
+
+    private var securityScopedURL: URL?
     
-    func setSong(_ practiceSong: PracticeSong) {
+    init() {
+        audio.onPlaybackFinished = { [weak self] in
+            self?.state = .stopped
+        }
+    }
+
+    func setSong(_ song: LibrarySong) {
         stop()
-        currentPracticeSong = practiceSong
 
         do {
-            let song = practiceSong.song
-            let url: URL
-
-            if song.isExternal {
-                guard let externalURL = song.externalURL else {
-                    print("Could not resolve external file:", song.filename)
-                    return
-                }
-                externalFileURL = externalURL
-                let _ = externalURL.startAccessingSecurityScopedResource()
-                url = externalURL
-            } else {
-                url = song.fileURL
+            try song.withFileURL { url in
+                try audio.load(url: url)
             }
-
-            player = try AVAudioPlayer(contentsOf: url)
-            player?.delegate = self
-            player?.enableRate = true
-            player?.prepareToPlay()
-
+            
+            song.duration = audio.duration
+            
+            loadedSong = song
+            currentSong = song
         } catch {
+            loadedSong = nil
+            currentSong = song
             print("setSong error:", error)
-            stop()
         }
     }
-    
+
     func play() {
-        guard let player else { return }
-        player.rate = playbackRate.value
-        player.play()
-        state = .playing
+        do {
+            try audio.play()
+            state = .playing
+        } catch {
+            print("Play error:", error)
+        }
     }
-    
+
     func pause() {
-        player?.pause()
+        audio.pause()
         state = .paused
     }
-    
+
     func stop() {
-        player?.stop()
-        player = nil
+        audio.stop()
         state = .stopped
-        
-        if let externalFileURL {
-            externalFileURL.stopAccessingSecurityScopedResource()
-            self.externalFileURL = nil
-        }
     }
-    
+
     func restart() {
-        seek(to: 0)
+        audio.seek(to: 0)
         play()
     }
 
     func togglePlayback() {
-        if state == .playing {
+        if isPlaying {
             pause()
         } else {
             play()
         }
     }
-    
+
     func jumpBack(seconds: TimeInterval = 10) {
-        let value = max(currentTime - seconds, 0)
-        seek(to: value)
+        audio.seek(to: max(currentTime - seconds, 0))
     }
-    
+
     func jumpForward(seconds: TimeInterval = 10) {
-        let value = min(currentTime + seconds, duration)
-        seek(to: value)
+        audio.seek(to: min(currentTime + seconds, duration))
     }
-    
+
     func seek(to seconds: TimeInterval) {
-        guard let player else { return }
-        player.currentTime = seconds
+        audio.seek(to: seconds)
     }
 
-    private func configureAudioSession() {
-        DispatchQueue.global(qos: .userInitiated).async {
-            do {
-                let session = AVAudioSession.sharedInstance()
-                try session.setCategory(.playback)
-                try session.setActive(true) // will no longer run on main thread
-            } catch {
-                print("----> configureAudioSession error: \(error)")
-            }
-        }
+    func setEqualizerGain(_ gain: Float, at index: Int) {
+        audio.setGain(gain, at: index)
     }
 
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        state = .stopped
-        player.currentTime = 0
-        onSongFinished?()
+    func applyEqualizerPreset(_ preset: Preset) {
+        audio.apply(preset)
     }
 
+    isolated deinit {
+        securityScopedURL?.stopAccessingSecurityScopedResource()
+    }
 }
-
