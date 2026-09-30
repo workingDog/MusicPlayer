@@ -20,7 +20,6 @@ struct SettingsView: View {
     @Environment(PlayerManager.self) private var playerManager
     
     @AppStorage("appLanguage") private var appLanguage = AppLanguage.english.rawValue
-    @AppStorage("maxRandom") private var maxRandom = 10
     
     @Binding var songCount: Int
     
@@ -57,10 +56,6 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 250)
                 .padding(15)
-                
-                Stepper("Random songs \(maxRandom)",value: $maxRandom, in: 1...50)
-                .padding(.vertical, 10)
-                .frame(width: 300)
 
                 Text("Colors").font(.title2).padding(.bottom, 10)
                 ColorSettingsView()
