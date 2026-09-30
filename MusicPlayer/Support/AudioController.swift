@@ -207,7 +207,8 @@ final class AudioController {
 
         varispeed.rate = playbackRate
         playbackStartedAt = Date()
-        playerNode.play()
+        try playerNode.playAudio() // iOS27
+        // playerNode.play()
     }
 
     func pause() {
