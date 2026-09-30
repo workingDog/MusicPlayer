@@ -30,11 +30,6 @@ final class PlayerManager {
 
     var onSongFinished: (() -> Void)?
 
-    var playbackRate: Float {
-        get { audio.playbackRate }
-        set { audio.playbackRate = newValue }
-    }
-
     var currentTime: TimeInterval {
         audio.currentTime
     }
@@ -61,12 +56,8 @@ final class PlayerManager {
     }
 
     var selectedPreset: Preset {
-        get {
-            audio.selectedPreset
-        }
-        set {
-            audio.apply(newValue)
-        }
+        get { audio.selectedPreset }
+        set { audio.apply(newValue)}
     }
 
     let audio = AudioController()

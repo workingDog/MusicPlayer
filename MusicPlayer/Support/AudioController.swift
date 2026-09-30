@@ -42,7 +42,6 @@ final class AudioController {
     private let engine: AVAudioEngine
     private let playerNode: AVAudioPlayerNode
     private let equalizer: AVAudioUnitEQ
-    private let varispeed = AVAudioUnitVarispeed()
 
     private let frequencies: [Float] = [
         32, 63, 125, 250, 500,
@@ -61,20 +60,6 @@ final class AudioController {
     @ObservationIgnored
     var onPlaybackFinished: (() -> Void)?
 
-    var playbackRate: Float = 1 {
-        didSet {
-            let newRate = min(max(playbackRate, 0.5), 2.0)
-
-            if isPlaying {
-                position = currentTime
-                playbackStartedAt = Date()
-            }
-
-            playbackRate = newRate
-            varispeed.rate = newRate
-        }
-    }
-
     var selectedPreset: Preset {
         didSet {
             defaults.set(selectedPreset.rawValue, forKey: "audioPreset")
@@ -83,6 +68,8 @@ final class AudioController {
     }
 
     var bands: [Band]
+    
+    var presetGains: [Preset: [Float]]
 
     var isPlaying: Bool {
         playerNode.isPlaying
@@ -98,10 +85,16 @@ final class AudioController {
             return position
         }
         let elapsed = Date().timeIntervalSince(playbackStartedAt)
-        return min(position + elapsed * Double(playbackRate), duration)
+        return min(position + elapsed, duration)
     }
     
     init() {
+        presetGains = Dictionary(uniqueKeysWithValues: Preset.allCases.map { ($0, $0.gains) })
+        bands = frequencies.enumerated().map {
+            Band(id: $0.offset, frequency: $0.element, gain: 0)
+        }
+        selectedPreset = .flat
+        
         // Initialize every stored property first.
         self.engine = AVAudioEngine()
         self.playerNode = AVAudioPlayerNode()
@@ -121,8 +114,19 @@ final class AudioController {
         applyGains(for: selectedPreset)
     }
 
-    private func applyGains(for preset: Preset) {
+    private func applyGains1(for preset: Preset) {
         for (index, gain) in preset.gains.enumerated() {
+            guard equalizer.bands.indices.contains(index) else {
+                continue
+            }
+            equalizer.bands[index].gain = gain
+            bands[index].gain = gain
+        }
+    }
+    
+    private func applyGains(for preset: Preset) {
+        guard let gains = presetGains[preset] else { return }
+        for (index, gain) in gains.enumerated() {
             guard equalizer.bands.indices.contains(index) else {
                 continue
             }
@@ -143,11 +147,9 @@ final class AudioController {
 
     private func configureGraph() {
         engine.attach(playerNode)
-        engine.attach(varispeed)
         engine.attach(equalizer)
         do {
-            try connect(playerNode, to: varispeed)
-            try connect(varispeed, to: equalizer)
+            try connect(playerNode, to: equalizer)
             try connect(equalizer, to: engine.mainMixerNode)
 
             engine.prepare()
@@ -205,7 +207,6 @@ final class AudioController {
             scheduledFile = true
         }
 
-        varispeed.rate = playbackRate
         playbackStartedAt = Date()
         try playerNode.playAudio() // iOS27
         // playerNode.play()
@@ -251,17 +252,10 @@ final class AudioController {
     }
 
     func setGain(_ gain: Float, at index: Int) {
-        guard bands.indices.contains(index),
-              equalizer.bands.indices.contains(index)
-        else {
-            return
-        }
-
-        let value = min(max(gain, -12), 12)
-
-        bands[index].gain = value
-        equalizer.bands[index].gain = value
-        selectedPreset = .flat
+        guard bands.indices.contains(index) else { return }
+        bands[index].gain = gain
+        equalizer.bands[index].gain = gain
+        presetGains[selectedPreset]?[index] = gain
     }
 
     func apply(_ preset: Preset) {
