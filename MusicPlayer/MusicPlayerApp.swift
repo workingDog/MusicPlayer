@@ -18,6 +18,8 @@ struct MusicPlayerApp: App {
     
     @AppStorage("appLanguage") private var appLanguage = AppLanguage.systemDefault
     
+    let networker = Networker()
+    
     var sharedModelContainer: ModelContainer = {
         let appSupportDir = FileManager.default.urls(
             for: .applicationSupportDirectory,
@@ -51,6 +53,7 @@ struct MusicPlayerApp: App {
                 .environment(colorsModel)
                 .environment(appState)
                 .environment(playerManager)
+                .environment(\.networker, networker)
                 .environment(\.locale, Locale(identifier: appLanguage))
                 .preferredColorScheme(.light)
         }

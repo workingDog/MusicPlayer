@@ -11,7 +11,7 @@ import SwiftData
 struct ControlView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(ColorsModel.self) var colorsModel
-    
+    @Environment(\.networker) private var networker
     @Environment(AppState.self) private var appState
     @Environment(PlayerManager.self) private var playerManager
     
@@ -24,6 +24,9 @@ struct ControlView: View {
     @State private var autoPlayNext = false
     
     private let playbackRates: [String] = ["1"]
+    
+    let client = LRCLIBClient()
+    
     
     var body: some View {
         @Bindable var playerManager = playerManager
@@ -79,23 +82,26 @@ struct ControlView: View {
                     Image(systemName: "text.badge.plus")
                 }
             }
-            ToolbarItem(placement: .automatic) {
-
-                Menu {
-                    ForEach(playbackRates, id: \.self) { rate in
-                        Button {
-                            //...
-                        } label: {
-                            Text("xxxx")
-                        }
-                    }
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    ArtistView()
                 } label: {
-                    Image(systemName: "speedometer")
+                    Image(systemName: "music.pages")
+                        .foregroundStyle(colorsModel.toolsColor)
                 }
             }
-            
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    SoundEqualizerControl()
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                        .foregroundStyle(colorsModel.toolsColor)
+                }
+            }
         }
-        .background(colorsModel.gradient.ignoresSafeArea())
+        .task {
+            await findArtistAndLyrics()
+        }
         .onChange(of: playerManager.currentPracticeSong?.song.id) {
             if let song = playerManager.currentPracticeSong {
                 playerManager.setSong(song.song)
@@ -117,9 +123,6 @@ struct ControlView: View {
             playerManager.state = .stopped
             playerManager.onSongFinished = playNextSong
             lastSetId = practiceSet.id.uuidString
-        }
-        .onDisappear {
-            reset()
         }
     }
     
@@ -197,4 +200,48 @@ struct ControlView: View {
             .environment(\.defaultMinListRowHeight, 40)
         }
     }
+    
+    func findArtistAndLyrics() async {
+        guard let song = playerManager.currentSong else { return }
+        if !playerManager.isCurrentSongLoaded {
+            playerManager.setSong(song)
+        }
+        
+        // already have the info
+        if song.lyrics.lyricID != nil {
+            print("----> ControlView already have the info")
+            return
+        }
+ 
+        print("----> ControlView getting the lyrics title: \(song.title) folder: \(song.folderName())")
+        // get the lyrics first
+        do {
+            let lyrics = try await client.lyrics(
+                for: song.title,
+                folderName: song.folderName(),
+                duration: song.duration
+            )
+
+            song.lyrics.trackName = lyrics.trackName
+            song.lyrics.artistName = lyrics.artistName
+            song.lyrics.plainLyrics = lyrics.plainLyrics
+        } catch {
+            print("ControlView LRCLIB lookup lyrics:", error)
+        }
+        
+        print("----> ControlView getting the artwork")
+        // get the artwork
+        do {
+            var term = song.searchTerm()
+            if song.lyrics.artistName != nil || song.lyrics.trackName != nil {
+                term = song.lyrics.artistName! + " " + song.lyrics.trackName!
+            }
+            let artist = try await networker.fetchArtist(for: term)
+            song.lyrics.releaseDate = artist?.releaseDate
+            song.lyrics.imageData = artist?.imageData
+        } catch {
+            AppLogger.logPublic(error)
+        }
+    }
+
 }

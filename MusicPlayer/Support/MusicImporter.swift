@@ -8,10 +8,6 @@ import Foundation
 import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
-import AVKit
-import AVFoundation
-import MediaPlayer
-import CryptoKit
 
 
 final class MusicImporter {
@@ -37,16 +33,8 @@ final class MusicImporter {
             }
         }
 
-#if os(macOS)
-        let bookmark = try sourceURL.bookmarkData(
-            options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
-            includingResourceValuesForKeys: nil,
-            relativeTo: nil
-        )
-#else
         let bookmark = try sourceURL.bookmarkData()
-#endif
-        
+
         let title = sourceURL.deletingPathExtension().lastPathComponent
         let importedFolder = generalFolder()
         
@@ -127,16 +115,8 @@ final class MusicImporter {
                 guard Self.supportedExtensions.contains(ext) else {
                     continue
                 }
-                
-#if os(macOS)
-                let bookmark = try fileURL.bookmarkData(
-                    options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
-                    includingResourceValuesForKeys: nil,
-                    relativeTo: nil
-                )
-#else
+
                 let bookmark = try fileURL.bookmarkData()
-#endif
 
                 let song = LibrarySong(
                     title: fileURL.deletingPathExtension().lastPathComponent,

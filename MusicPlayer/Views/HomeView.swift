@@ -18,13 +18,22 @@ struct HomeView: View {
     
     @Query(sort: \PracticeSet.modified) private var practiceSets: [PracticeSet]
     @Query(sort: \LibrarySong.title) private var songs: [LibrarySong]
-    
+    @Query private var folders: [MusicFolder]
+
     @AppStorage("appLanguage") private var appLanguage = AppLanguage.systemDefault
     @AppStorage("lastPracticeSet") private var lastSetId: String = UUID().uuidString
     
     @State private var showHowToUse = false
+    @State private var songCount: Int = 0
+    @State private var showControl = false
     
-    var title: String { appLanguage == "ja" ? "盆踊り" : "MusicPlayer" }
+    var title: String = "MusicPlayer"
+    
+    var rootFolders: [MusicFolder] {
+        folders
+            .filter { $0.parent == nil }
+            .sorted { $0.name < $1.name }
+    }
     
     
     var body: some View {
@@ -81,6 +90,7 @@ struct HomeView: View {
                     .ignoresSafeArea()
             }
             .onAppear {
+                songCount = songs.count
                 if let uuidLast = UUID(uuidString: lastSetId),
                    let prac = practiceSets.first(where: {$0.id == uuidLast}) {
                     appState.selectedPracticeSet = prac
@@ -116,7 +126,7 @@ struct HomeView: View {
                         Image(systemName: "music.note.list")
                     }
                     NavigationLink {
-                        SettingsView()
+                        SettingsView(songCount: $songCount)
                     } label: {
                         Image(systemName: "gearshape")
                     }
