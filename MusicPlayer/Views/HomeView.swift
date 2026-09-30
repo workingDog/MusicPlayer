@@ -6,8 +6,6 @@
 //
 import SwiftUI
 import SwiftData
-import AVKit
-import MediaPlayer
 
 
 struct HomeView: View {
@@ -40,55 +38,53 @@ struct HomeView: View {
         @Bindable var appState = appState
         
         NavigationStack(path: $appState.path) {
-            VStack {
-                
-                Text("\(practiceSets.count) playlist\(practiceSets.count == 1 ? "" : "s") ")
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
-                
-                List {
-                    ForEach(practiceSets) { practiceSet in
-                        NavigationLink(value: practiceSet) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(practiceSet.title)
-                                    .font(.headline)
-                                    .foregroundStyle(colorsModel.textColor)
-                                
-                                Text("\(practiceSet.songs.count) songs")
-                                    .font(.subheadline)
-                                    .foregroundStyle(colorsModel.textColor)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .padding(8)
-                        .background(appState.selectedPracticeSet == practiceSet
-                                    ? colorsModel.itembackColor
-                                    : colorsModel.itembackColor.opacity(0.5))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 10).stroke(.black, lineWidth: 1)
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 3, bottom: 4, trailing: 3))
-                        .listRowSeparator(.hidden)
-                    }
-                    .onDelete(perform: deletePracticeSets)
+            ZStack {
+                AppBackground().ignoresSafeArea()
+                VStack {
                     
-                    if practiceSets.isEmpty {
-                        ContentUnavailableView("No Playlist",
-                                               systemImage: "music.note.list",
-                                               description: Text("Tap + to create your first Playlist.")
-                        )
+                    Text("\(practiceSets.count) playlist\(practiceSets.count == 1 ? "" : "s") ")
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                    
+                    List {
+                        ForEach(practiceSets) { practiceSet in
+                            NavigationLink(value: practiceSet) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(practiceSet.title)
+                                        .font(.headline)
+                                        .foregroundStyle(colorsModel.textColor)
+                                    
+                                    Text("\(practiceSet.songs.count) songs")
+                                        .font(.subheadline)
+                                        .foregroundStyle(colorsModel.textColor)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .padding(8)
+                            .background(appState.selectedPracticeSet == practiceSet
+                                        ? colorsModel.itembackColor
+                                        : colorsModel.itembackColor.opacity(0.5))
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 10).stroke(.black, lineWidth: 1)
+                            }
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 4, leading: 3, bottom: 4, trailing: 3))
+                            .listRowSeparator(.hidden)
+                        }
+                        .onDelete(perform: deletePracticeSets)
+                        
+                        if practiceSets.isEmpty {
+                            ContentUnavailableView("No Playlist",
+                                                   systemImage: "music.note.list",
+                                                   description: Text("Tap + to create your first Playlist.")
+                            )
+                        }
                     }
                 }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .padding(.horizontal, 5)
-            .background {
-                Image("borderCollie").resizable()
-                    .scaledToFill()
-                    .ignoresSafeArea()
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .padding(.horizontal, 5)
             }
             .onAppear {
                 songCount = songs.count

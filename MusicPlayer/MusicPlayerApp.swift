@@ -10,7 +10,6 @@ import SwiftData
 
 @main
 struct MusicPlayerApp: App {
-    @Environment(\.scenePhase) private var scenePhase
     
     @State private var colorsModel = ColorsModel()
     @State private var appState = AppState()
