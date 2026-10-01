@@ -16,7 +16,7 @@ struct Band: Identifiable {
 }
 
 enum Preset: String, CaseIterable, Identifiable {
-    case flat = "Flat"
+    case custom = "Custom"
     case bassBoost = "Bass"
     case trebleBoost = "Treble"
     case vocal = "Vocal"
@@ -26,7 +26,7 @@ enum Preset: String, CaseIterable, Identifiable {
 
     var gains: [Float] {
         switch self {
-            case .flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            case .custom: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             case .bassBoost: [8, 7, 5, 3, 1, 0, 0, 0, 0, 0]
             case .trebleBoost: [0, 0, 0, 0, 0, 1, 3, 5, 7, 8]
             case .vocal: [-3, -2, -1, 2, 4, 4, 3, 1, 0, -1]
@@ -38,6 +38,9 @@ enum Preset: String, CaseIterable, Identifiable {
 @MainActor
 @Observable
 final class AudioController {
+    
+    @ObservationIgnored
+    private let defaults = UserDefaults.standard
 
     private let engine: AVAudioEngine
     private let playerNode: AVAudioPlayerNode
@@ -55,9 +58,6 @@ final class AudioController {
     private var playbackGeneration = 0
     private var position: TimeInterval = 0
     private var playbackStartedAt: Date?
-    
-    @ObservationIgnored
-    private let defaults = UserDefaults.standard
     
     @ObservationIgnored
     var onPlaybackFinished: (() -> Void)?
@@ -91,32 +91,33 @@ final class AudioController {
     }
     
     init() {
-        presetGains = Dictionary(uniqueKeysWithValues: Preset.allCases.map { ($0, $0.gains) })
+        var gains = Dictionary(uniqueKeysWithValues: Preset.allCases.map { ($0, $0.gains) })
+
+        if let data = UserDefaults.standard.data(forKey: "customEQGains"),
+           let savedGains = try? JSONDecoder().decode([Float].self, from: data),
+           savedGains.count == frequencies.count {
+            gains[.custom] = savedGains
+        }
+
+        presetGains = gains
+
+        let savedValue = UserDefaults.standard.string(forKey: "audioPreset")
+        selectedPreset = Preset(rawValue: savedValue ?? "") ?? .custom
+
         bands = frequencies.enumerated().map {
             Band(id: $0.offset, frequency: $0.element, gain: 0)
         }
-        selectedPreset = .flat
-        
-        // Initialize every stored property first.
-        self.engine = AVAudioEngine()
-        self.playerNode = AVAudioPlayerNode()
-        self.equalizer = AVAudioUnitEQ(numberOfBands: 10)
 
-        let savedValue = UserDefaults.standard.string(forKey: "audioPreset")
+        engine = AVAudioEngine()
+        playerNode = AVAudioPlayerNode()
+        equalizer = AVAudioUnitEQ(numberOfBands: 10)
 
-        self.selectedPreset = Preset(rawValue: savedValue ?? "") ?? .bassBoost
-
-        self.bands = self.frequencies.enumerated().map { index, frequency in
-            Band(id: index, frequency: frequency, gain: 0)
-        }
-
-        // All stored properties are initialized now.
         configureEqualizer()
         configureGraph()
         applyGains(for: selectedPreset)
     }
 
-    private func applyGains(for preset: Preset) {
+     func applyGains(for preset: Preset) {
         guard let gains = presetGains[preset] else { return }
         for (index, gain) in gains.enumerated() {
             guard equalizer.bands.indices.contains(index) else {
@@ -276,14 +277,39 @@ final class AudioController {
         scheduledFile = false
     }
 
-    func setGain(_ gain: Float, at index: Int) {
+    func setGain1(_ gain: Float, at index: Int) {
         guard bands.indices.contains(index) else { return }
         bands[index].gain = gain
         equalizer.bands[index].gain = gain
         presetGains[selectedPreset]?[index] = gain
     }
+    
+    func setGain(_ gain: Float, at index: Int) {
+        guard bands.indices.contains(index) else { return }
 
+        bands[index].gain = gain
+        equalizer.bands[index].gain = gain
+        presetGains[selectedPreset]?[index] = gain
+
+        if selectedPreset == .custom {
+            saveCustomGains()
+        }
+    }
+    
     func apply(_ preset: Preset) {
+        selectedPreset = preset
+
+        guard let gains = presetGains[preset] else { return }
+
+        for (index, gain) in gains.enumerated() {
+            guard bands.indices.contains(index) else { continue }
+
+            bands[index].gain = gain
+            equalizer.bands[index].gain = gain
+        }
+    }
+
+    func apply1(_ preset: Preset) {
         selectedPreset = preset
 
         for (index, gain) in preset.gains.enumerated() {
@@ -322,4 +348,17 @@ final class AudioController {
         }
     }
     
+    private func saveCustomGains() {
+        guard let data = try? JSONEncoder().encode(presetGains[.custom]) else { return }
+        defaults.set(data, forKey: "customEQGains")
+    }
+
+    private func loadCustomGains() -> [Float] {
+        guard let data = defaults.data(forKey: "customEQGains"),
+              let gains = try? JSONDecoder().decode([Float].self, from: data),
+              gains.count == frequencies.count else {
+            return Preset.custom.gains
+        }
+        return gains
+    }
 }

@@ -63,6 +63,20 @@ final class PlayerManager {
     }
 
     private var securityScopedURL: URL?
+    
+    private var customGains: [Float] {
+        get {
+            guard let data = UserDefaults.standard.data(forKey: "customEQGains"),
+                  let gains = try? JSONDecoder().decode([Float].self, from: data) else {
+                return Array(repeating: 0, count: audio.bands.count)
+            }
+            return gains
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            UserDefaults.standard.set(data, forKey: "customEQGains")
+        }
+    }
 
     init() {
         audio.onPlaybackFinished = { [weak self] in
@@ -70,6 +84,11 @@ final class PlayerManager {
             self.state = .stopped
             self.onSongFinished?()
         }
+    }
+    
+    func setCustomGain(_ gain: Float, at index: Int) {
+        audio.setGain(gain, at: index)
+        customGains = audio.bands.map(\.gain)
     }
 
     func setSong(_ song: LibrarySong) {
