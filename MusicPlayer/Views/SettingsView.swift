@@ -56,6 +56,14 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 250)
                 .padding(15)
+                
+                HStack {
+                    Text("Sleep timer ").font(.title2)
+                    SleepTimerMenu(playerManager: playerManager)
+                    Spacer()
+                }
+                .frame(width: 380)
+                .padding(.vertical, 20)
 
                 Text("Colors").font(.title2).padding(.bottom, 10)
                 ColorSettingsView()
