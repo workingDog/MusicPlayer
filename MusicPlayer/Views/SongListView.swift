@@ -18,14 +18,20 @@ struct SongListView: View {
     @State private var selectedSongs: Set<UUID> = []
     @State private var searchText = ""
     @State private var showSelectedFirst = false
+    @State private var searchType: SearchType = .track
     
     var filteredSongs: [LibrarySong] {
         let filtered: [LibrarySong]
         if searchText.isEmpty {
             filtered = songs
         } else {
-            filtered = songs.filter {
-                $0.title.localizedCaseInsensitiveContains(searchText)
+            filtered = songs.filter { song in
+                switch searchType {
+                case .track:
+                    song.lyrics.trackName?.localizedCaseInsensitiveContains(searchText) == true
+                case .artist:
+                    song.lyrics.artistName?.localizedCaseInsensitiveContains(searchText) == true
+                }
             }
         }
         guard showSelectedFirst else {
@@ -34,6 +40,7 @@ struct SongListView: View {
         return filtered.sorted { lhs, rhs in
             let lhsSelected = selectedSongs.contains(lhs.songid)
             let rhsSelected = selectedSongs.contains(rhs.songid)
+
             if lhsSelected != rhsSelected {
                 return lhsSelected
             }
@@ -48,6 +55,14 @@ struct SongListView: View {
             AppBackground().ignoresSafeArea()
             
             VStack(spacing: 12) {
+                
+                Picker("", selection: $searchType) {
+                    Text("Search track").tag(SearchType.track)
+                    Text("Search artist").tag(SearchType.artist)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 240)
+                .padding(.horizontal, 15)
                 
                 Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
                     .foregroundStyle(.secondary)
