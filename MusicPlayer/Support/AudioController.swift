@@ -277,13 +277,6 @@ final class AudioController {
         scheduledFile = false
     }
 
-    func setGain1(_ gain: Float, at index: Int) {
-        guard bands.indices.contains(index) else { return }
-        bands[index].gain = gain
-        equalizer.bands[index].gain = gain
-        presetGains[selectedPreset]?[index] = gain
-    }
-    
     func setGain(_ gain: Float, at index: Int) {
         guard bands.indices.contains(index) else { return }
 
@@ -309,17 +302,6 @@ final class AudioController {
         }
     }
 
-    func apply1(_ preset: Preset) {
-        selectedPreset = preset
-
-        for (index, gain) in preset.gains.enumerated() {
-            guard bands.indices.contains(index) else { continue }
-
-            bands[index].gain = gain
-            equalizer.bands[index].gain = gain
-        }
-    }
-
     private func handlePlaybackFinished() {
         position = 0
         playbackStartedAt = nil
@@ -327,16 +309,6 @@ final class AudioController {
         onPlaybackFinished?()
     }
 
-    private func configureAudioSession1() {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback)
-            try session.setActive(true)
-        } catch {
-            print("Audio session error:", error)
-        }
-    }
-    
     private func configureAudioSession() {
         guard !audioSessionConfigured else { return }
         let session = AVAudioSession.sharedInstance()
