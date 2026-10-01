@@ -50,6 +50,7 @@ final class AudioController {
 
     private var audioFile: AVAudioFile?
     private var scheduledFile = false
+    private var audioSessionConfigured = false
 
     private var playbackGeneration = 0
     private var position: TimeInterval = 0
@@ -300,8 +301,7 @@ final class AudioController {
         onPlaybackFinished?()
     }
 
-    private func configureAudioSession() {
-#if os(iOS)
+    private func configureAudioSession1() {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback)
@@ -309,6 +309,17 @@ final class AudioController {
         } catch {
             print("Audio session error:", error)
         }
-#endif
     }
+    
+    private func configureAudioSession() {
+        guard !audioSessionConfigured else { return }
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback)
+            audioSessionConfigured = true
+        } catch {
+            print("Audio session error:", error)
+        }
+    }
+    
 }
