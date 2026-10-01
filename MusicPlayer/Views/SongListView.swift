@@ -54,7 +54,7 @@ struct SongListView: View {
         ZStack {
             AppBackground().ignoresSafeArea()
             
-            VStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 20) {
                 
                 Picker("", selection: $searchType) {
                     Text("Search track").tag(SearchType.track)
