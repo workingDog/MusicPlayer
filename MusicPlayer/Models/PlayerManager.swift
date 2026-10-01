@@ -64,9 +64,16 @@ final class PlayerManager {
 
     private var securityScopedURL: URL?
     
+//    init() {
+//        audio.onPlaybackFinished = { [weak self] in
+//            self?.state = .stopped
+//        }
+//    }
+    
     init() {
         audio.onPlaybackFinished = { [weak self] in
             self?.state = .stopped
+            self?.onSongFinished?()
         }
     }
 
