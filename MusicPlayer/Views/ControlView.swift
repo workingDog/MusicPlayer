@@ -131,8 +131,8 @@ struct ControlView: View {
         else { return }
         let nextIndex = index + 1
         guard nextIndex < practiceSet.orderedSongs.count else { return }
-        playerManager.currentPracticeSong = practiceSet.orderedSongs[nextIndex]
         autoPlayNext = true
+        playerManager.currentPracticeSong = practiceSet.orderedSongs[nextIndex]
     }
     
     func moveSongs(from source: IndexSet, to destination: Int) {
@@ -153,6 +153,7 @@ struct ControlView: View {
             List {
                 ForEach(practiceSet.orderedSongs) { practice in
                     Button {
+                        autoPlayNext = false
                         playerManager.currentPracticeSong = practice
                     } label: {
                         HStack {

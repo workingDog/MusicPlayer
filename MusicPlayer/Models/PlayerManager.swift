@@ -63,23 +63,17 @@ final class PlayerManager {
     }
 
     private var securityScopedURL: URL?
-    
-//    init() {
-//        audio.onPlaybackFinished = { [weak self] in
-//            self?.state = .stopped
-//        }
-//    }
-    
+
     init() {
         audio.onPlaybackFinished = { [weak self] in
-            self?.state = .stopped
-            self?.onSongFinished?()
+            guard let self, self.state == .playing else { return }
+            self.state = .stopped
+            self.onSongFinished?()
         }
     }
 
     func setSong(_ song: LibrarySong) {
         stop()
-
         do {
             try song.withFileURL { url in
                 try audio.load(url: url)
