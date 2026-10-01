@@ -51,6 +51,7 @@ final class AudioController {
     private var audioFile: AVAudioFile?
     private var scheduledFile = false
 
+    private var playbackGeneration = 0
     private var position: TimeInterval = 0
     private var playbackStartedAt: Date?
     
@@ -166,7 +167,7 @@ final class AudioController {
         position = 0
         scheduledFile = false
     }
-
+    
     func play() throws {
         guard let audioFile else { return }
 
@@ -186,6 +187,9 @@ final class AudioController {
                 return
             }
 
+            playbackGeneration += 1
+            let generation = playbackGeneration
+
             playerNode.scheduleSegment(
                 audioFile,
                 startingFrame: startFrame,
@@ -194,7 +198,8 @@ final class AudioController {
                 completionCallbackType: .dataPlayedBack
             ) { [weak self] _ in
                 Task { @MainActor [weak self] in
-                    self?.handlePlaybackFinished()
+                    guard let self, self.playbackGeneration == generation else { return }
+                    self.handlePlaybackFinished()
                 }
             }
 
@@ -204,20 +209,20 @@ final class AudioController {
         playbackStartedAt = .now
         try playerNode.playAudio()
     }
-
+    
     func seek(to time: TimeInterval) {
         guard let audioFile else { return }
 
         let wasPlaying = isPlaying
         let newTime = min(max(time, 0), duration)
 
-        if wasPlaying {
-            playerNode.pause()
-            playbackStartedAt = nil
-        }
+        playbackGeneration += 1
+        let generation = playbackGeneration
 
-        position = newTime
+        playerNode.stop()
         scheduledFile = false
+        playbackStartedAt = nil
+        position = newTime
 
         guard wasPlaying else { return }
 
@@ -238,7 +243,8 @@ final class AudioController {
             completionCallbackType: .dataPlayedBack
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.handlePlaybackFinished()
+                guard let self, self.playbackGeneration == generation else { return }
+                self.handlePlaybackFinished()
             }
         }
 
@@ -251,7 +257,7 @@ final class AudioController {
             print("Seek playback error:", error)
         }
     }
-    
+
     func pause() {
         guard isPlaying else { return }
 
