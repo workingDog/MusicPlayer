@@ -18,14 +18,30 @@ struct NewPracticeSetView: View {
     @State private var newSet = PracticeSet(title: "", created: Date(), modified: Date(), songs: [])
     @State private var selectedSongs: Set<UUID> = []
     @State private var searchText = ""
+    @State private var searchType: SearchType = .track
     
     var filteredSongs: [LibrarySong] {
+        let filtered: [LibrarySong]
         if searchText.isEmpty {
-            songs
+            filtered = songs
         } else {
-            songs.filter {
-                $0.title.localizedCaseInsensitiveContains(searchText) 
+            filtered = songs.filter { song in
+                switch searchType {
+                case .track:
+                    song.lyrics.trackName?.localizedCaseInsensitiveContains(searchText) == true
+                case .artist:
+                    song.lyrics.artistName?.localizedCaseInsensitiveContains(searchText) == true
+                }
             }
+        }
+        return filtered.sorted { lhs, rhs in
+            let lhsSelected = selectedSongs.contains(lhs.songid)
+            let rhsSelected = selectedSongs.contains(rhs.songid)
+
+            if lhsSelected != rhsSelected {
+                return lhsSelected
+            }
+            return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
         }
     }
     
@@ -39,6 +55,14 @@ struct NewPracticeSetView: View {
                 
                 Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
                     .foregroundStyle(.secondary)
+                
+                Picker("", selection: $searchType) {
+                    Text("Search track").tag(SearchType.track)
+                    Text("Search artist").tag(SearchType.artist)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 240)
+                .padding(.horizontal, 15)
                 
                 List {
                     Section(header: Text("Songs")) {
