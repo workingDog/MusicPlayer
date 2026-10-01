@@ -114,16 +114,6 @@ final class AudioController {
         applyGains(for: selectedPreset)
     }
 
-    private func applyGains1(for preset: Preset) {
-        for (index, gain) in preset.gains.enumerated() {
-            guard equalizer.bands.indices.contains(index) else {
-                continue
-            }
-            equalizer.bands[index].gain = gain
-            bands[index].gain = gain
-        }
-    }
-    
     private func applyGains(for preset: Preset) {
         guard let gains = presetGains[preset] else { return }
         for (index, gain) in gains.enumerated() {
@@ -179,10 +169,13 @@ final class AudioController {
 
     func play() throws {
         guard let audioFile else { return }
+
         configureAudioSession()
+
         if !engine.isRunning {
             try engine.start()
         }
+
         if !scheduledFile {
             let sampleRate = audioFile.processingFormat.sampleRate
             let startFrame = AVAudioFramePosition(position * sampleRate)
@@ -197,21 +190,68 @@ final class AudioController {
                 audioFile,
                 startingFrame: startFrame,
                 frameCount: AVAudioFrameCount(remainingFrames),
-                at: nil
-            ) {
-                Task { @MainActor in
-                    self.handlePlaybackFinished()
+                at: nil,
+                completionCallbackType: .dataPlayedBack
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.handlePlaybackFinished()
                 }
             }
 
             scheduledFile = true
         }
 
-        playbackStartedAt = Date()
-        try playerNode.playAudio() // iOS27
-        // playerNode.play()
+        playbackStartedAt = .now
+        try playerNode.playAudio()
     }
 
+    func seek(to time: TimeInterval) {
+        guard let audioFile else { return }
+
+        let wasPlaying = isPlaying
+        let newTime = min(max(time, 0), duration)
+
+        if wasPlaying {
+            playerNode.pause()
+            playbackStartedAt = nil
+        }
+
+        position = newTime
+        scheduledFile = false
+
+        guard wasPlaying else { return }
+
+        let sampleRate = audioFile.processingFormat.sampleRate
+        let startFrame = AVAudioFramePosition(newTime * sampleRate)
+        let remainingFrames = audioFile.length - startFrame
+
+        guard remainingFrames > 0 else {
+            handlePlaybackFinished()
+            return
+        }
+
+        playerNode.scheduleSegment(
+            audioFile,
+            startingFrame: startFrame,
+            frameCount: AVAudioFrameCount(remainingFrames),
+            at: nil,
+            completionCallbackType: .dataPlayedBack
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.handlePlaybackFinished()
+            }
+        }
+
+        scheduledFile = true
+        playbackStartedAt = .now
+
+        do {
+            try playerNode.playAudio()
+        } catch {
+            print("Seek playback error:", error)
+        }
+    }
+    
     func pause() {
         guard isPlaying else { return }
 
@@ -227,28 +267,6 @@ final class AudioController {
         position = 0
         playbackStartedAt = nil
         scheduledFile = false
-    }
-
-    func seek(to time: TimeInterval) {
-        guard let audioFile else { return }
-
-        let wasPlaying = isPlaying
-
-        playerNode.stop()
-        scheduledFile = false
-        playbackStartedAt = nil
-
-        position = min(max(time, 0), duration)
-
-        guard wasPlaying else { return }
-
-        do {
-            try play()
-        } catch {
-            print("Seek playback error:", error)
-        }
-
-        _ = audioFile
     }
 
     func setGain(_ gain: Float, at index: Int) {
@@ -273,7 +291,6 @@ final class AudioController {
         position = 0
         playbackStartedAt = nil
         scheduledFile = false
-        playerNode.stop()
         onPlaybackFinished?()
     }
 
