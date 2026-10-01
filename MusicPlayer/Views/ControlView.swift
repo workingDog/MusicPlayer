@@ -202,15 +202,11 @@ struct ControlView: View {
         }
 
         // get the lyrics first
+        let trackname = song.lyrics.trackName ?? song.title
+        let info = SongSearchInfo(title: trackname, artist: song.lyrics.artistName)
+ 
         do {
-            let lyrics = try await client.lyrics(
-                for: song.title,
-                folderName: song.folderName(),
-                duration: song.duration
-            )
-
-            song.lyrics.trackName = lyrics.trackName
-            song.lyrics.artistName = lyrics.artistName
+            let lyrics = try await client.lyrics(for: info, duration: song.duration)
             song.lyrics.plainLyrics = lyrics.plainLyrics
         } catch {
             print("ControlView LRCLIB lookup lyrics:", error)

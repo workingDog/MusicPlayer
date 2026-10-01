@@ -61,6 +61,7 @@ struct LibraryView: View {
                         ForEach(filteredSongs) { song in
                             Button {
                                 toggle(song)
+                                printSong(song)
                             } label: {
                                 HStack {
                                     Image(systemName: selectedSongs.contains(song.songid)
@@ -72,7 +73,8 @@ struct LibraryView: View {
                                                      : .secondary
                                     )
                                     VStack(alignment: .leading) {
-                                        Text(song.title).foregroundStyle(Color.primary)
+                                        Text(song.lyrics.trackName ?? song.title).bold().foregroundStyle(Color.primary)
+                                        Text(song.lyrics.artistName ?? "").foregroundStyle(Color.primary)
                                         Text("Used in \(usageCount(for: song)) Playlists")
                                             .font(.subheadline)
                                             .foregroundStyle(Color.primary)
@@ -89,22 +91,10 @@ struct LibraryView: View {
                 }
                 .scrollContentBackground(.hidden)
                 .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
-                .refreshable {
-//                    await MusicImporter(modelContext: modelContext)
-//                        .synchronizeBonOdoriFolder()
-                }
             }
         }
         .navigationTitle("Library")
         .toolbar {
-            //            ToolbarItem(placement: .automatic) {
-            //                Button {
-            //                    isExternalSong = true
-            //                    showImport = true
-            //                } label: {
-            //                    Image(systemName: "link.badge.plus")
-            //                }
-            //            }
             ToolbarItem(placement: .automatic) {
                 Button {
                     isExternalSong = false
@@ -218,5 +208,12 @@ struct LibraryView: View {
 //            }
 // //           await importer.synchronizeBonOdoriFolder()
 //        }
+    }
+    
+    func printSong(_ song: LibrarySong) {
+        print("\n---> song.title: \(song.title) ")
+        print("---> song.folderName(): \(song.folderName()) ")
+        print("---> song.lyrics.trackName: \(song.lyrics.trackName) ")
+        print("---> song.lyrics.artistName: \(song.lyrics.artistName) \n")
     }
 }

@@ -65,8 +65,10 @@ struct SongListView: View {
                                           : "circle")
                                     .foregroundStyle(colorsModel.tickmarkColor)
                                     
-                                    Text(song.title)
-                                        .foregroundStyle(Color.primary)
+                                    VStack(alignment: .leading) {
+                                        Text(song.lyrics.trackName ?? song.title).bold().foregroundStyle(Color.primary)
+                                        Text(song.lyrics.artistName ?? "").foregroundStyle(Color.primary)
+                                    }
                                     
                                     Spacer()
                                 }

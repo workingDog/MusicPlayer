@@ -89,7 +89,6 @@ final class SleepTimerManager {
         }
     }
     
-    
     func cancel() {
         timerTask?.cancel()
         timerTask = nil
@@ -100,7 +99,6 @@ final class SleepTimerManager {
         guard selectedOption == .endOfTrack else {
             return
         }
-        
         stopPlayback()
         selectedOption = .none
     }

@@ -147,6 +147,12 @@ final class MusicImporter {
 
         for song in importedSongs {
             song.folder = folder
+            
+            // update trackName and artistName
+            let info = SongSearchInfo.parse(title: song.title, folderName: song.folderName())
+            song.lyrics.trackName = info.title
+            song.lyrics.artistName = info.artist
+            
             modelContext.insert(song)
         }
         

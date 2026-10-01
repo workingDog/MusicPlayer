@@ -28,9 +28,16 @@ struct SongSearchInfo {
         self.searchTerms = parsed.searchTerms
     }
 
-    private static func parse(title originalTitle: String, folderName: String) -> SongSearchInfo {
+    static func parse(title originalTitle: String, folderName: String) -> SongSearchInfo {
         var title = cleanTitle(originalTitle)
         var artist: String?
+        
+        // Remove leading track number first.
+        //
+        // (01) [Santana] All Ever Wanted
+        //        ↓
+        // [Santana] All Ever Wanted
+        title = removeLeadingTrackNumber(from: title)
 
         // ---------------------------------------------------------
         // 1. [Artist] Title
@@ -44,9 +51,6 @@ struct SongSearchInfo {
             artist = cleanArtist(match[1])
             title = cleanTitle(match[2])
         }
-
-        // Remove a leading "(01) " if it is still present.
-        title = removeLeadingTrackNumber(from: title)
 
         // ---------------------------------------------------------
         // 2. Artist - Title
@@ -476,9 +480,7 @@ enum LRCLIBError: Error {
 final class LRCLIBClient {
     private let baseURL = URL(string: "https://lrclib.net/api")!
 
-    func lyrics(for title: String, folderName: String, duration: Double? = nil) async throws -> LRCLIBLyrics {
-
-        let info = SongSearchInfo(title: title, folderName: folderName)
+    func lyrics(for info: SongSearchInfo, duration: Double? = nil) async throws -> LRCLIBLyrics {
 
         // ---------------------------------------------------------
         // 1. Strongest attempt:
@@ -508,7 +510,7 @@ final class LRCLIBClient {
         }
         throw LRCLIBError.notFound
     }
-
+    
     // MARK: - /api/get
 
     private func get(artist: String, title: String) async throws -> LRCLIBLyrics {
