@@ -215,8 +215,8 @@ struct ControlView: View {
         // get the artwork
         do {
             var term = song.searchTerm()
-            if song.lyrics.artistName != nil || song.lyrics.trackName != nil {
-                term = song.lyrics.artistName! + " " + song.lyrics.trackName!
+            if let artistName = song.lyrics.artistName, let trackName = song.lyrics.trackName {
+                term = artistName + " " + trackName
             }
             let artist = try await networker.fetchArtist(for: term)
             song.lyrics.releaseDate = artist?.releaseDate
