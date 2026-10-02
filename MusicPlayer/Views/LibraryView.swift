@@ -27,9 +27,7 @@ struct LibraryView: View {
     
     @State private var songToDelete: LibrarySong?
     @State private var showDeleteAlert = false
-    @State private var showImport = false
     @State private var showSelectedFirst = false
-    @State private var isExternalSong = false
     
     let supportedAudioTypes = MusicImporter.supportedExtensions
         .compactMap { UTType(filenameExtension: $0) }
@@ -81,7 +79,6 @@ struct LibraryView: View {
                         ForEach(filteredSongs) { song in
                             Button {
                                 toggle(song)
-              //                  printSong(song)
                             } label: {
                                 HStack {
                                     Image(systemName: selectedSongs.contains(song.songid)
@@ -115,14 +112,6 @@ struct LibraryView: View {
         }
         .navigationTitle("Library")
         .toolbar {
-//            ToolbarItem(placement: .automatic) {
-//                Button {
-//                    isExternalSong = false
-//                    showImport = true
-//                } label: {
-//                    Image(systemName: "tray.and.arrow.down")
-//                }
-//            }
             ToolbarItem(placement: .automatic) {
                 Button {
                     showSelectedFirst.toggle()
@@ -134,23 +123,6 @@ struct LibraryView: View {
                 ShareLinkView().disabled(selectedSongs.isEmpty)
             }
         }
-        .fileImporter(
-            isPresented: $showImport,
-            allowedContentTypes: supportedAudioTypes,
-            allowsMultipleSelection: true
-        ) { result in
-            do {
-                let urls = try result.get()
-                if isExternalSong {
-  //                  doExternalImport(urls: urls)
-                } else {
-                    doImport(urls: urls)
-                }
-            } catch {
-                print(error)
-            }
-        }
-        
         .alert("Delete Song?", isPresented: $showDeleteAlert, presenting: songToDelete) { song in
             Button("Delete", role: .destructive) {
                 delete(song)
@@ -206,33 +178,13 @@ struct LibraryView: View {
     
     func requestDelete(at offsets: IndexSet) {
         guard let index = offsets.first else { return }
-        songToDelete = songs[index]
+        songToDelete = filteredSongs[index]
         showDeleteAlert = true
     }
     
     func delete(_ song: LibrarySong) {
         selectedSongs.remove(song.songid)
-        songToDelete = nil
+        modelContext.delete(song)
     }
     
-    func doImport(urls: [URL]) {
-//        Task {
-//            let importer = MusicImporter(modelContext: modelContext)
-//            for url in urls {
-//                do {
-// //                   let _ = try importer.copyToBonOdoriFolder(from: url)
-//                } catch {
-//                    print("Folder import error:", error)
-//                }
-//            }
-// //           await importer.synchronizeBonOdoriFolder()
-//        }
-    }
-    
-    func printSong(_ song: LibrarySong) {
-        print("\n---> song.title: \(song.title) ")
-        print("---> song.folderName(): \(song.folderName()) ")
-        print("---> song.lyrics.trackName: \(song.lyrics.trackName) ")
-        print("---> song.lyrics.artistName: \(song.lyrics.artistName) \n")
-    }
 }
