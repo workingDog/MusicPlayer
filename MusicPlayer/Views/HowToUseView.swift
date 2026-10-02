@@ -36,18 +36,6 @@ struct HowToUseView: View {
                     title: "Songs Library",
                     items: [
                         HelpItem(
-                            symbol: "music.note.list",
-                            text: "Display and interact with the whole library of songs"
-                        ),
-//                        HelpItem(
-//                            symbol: "link.badge.plus",
-//                            text: "Import links to more songs"
-//                        ),
-                        HelpItem(
-                            symbol: "tray.and.arrow.down",
-                            text: "Import songs into the BonOdori Files folder"
-                        ),
-                        HelpItem(
                             symbol: "arrow.up.arrow.down",
                             text: "Order songs by selected songs"
                         ),
@@ -68,6 +56,14 @@ struct HowToUseView: View {
                         HelpItem(
                             symbol: "gear",
                             text: "Open app settings, language and colors"
+                        ),
+                        HelpItem(
+                            symbol: "tray.and.arrow.down",
+                            text: "Import folder of songs into the library"
+                        ),
+                        HelpItem(
+                            symbol: "music.note.list",
+                            text: "Import songs into the library"
                         )
                     ]
                 ),
@@ -80,12 +76,12 @@ struct HowToUseView: View {
                             text: "Select the songs you want in the playlist"
                         ),
                         HelpItem(
-                            symbol: "speedometer",
-                            text: "Change the playing speed"
+                            symbol: "music.pages",
+                            text: "Show the artist artwork and lyrics"
                         ),
                         HelpItem(
-                            symbol: "inset.filled.topthird.rectangle",
-                            text: "Tap the title to rename the playlist"
+                            symbol: "slider.horizontal.3",
+                            text: "Song interactive audio equaliser"
                         ),
                         HelpItem(
                             symbol: "slider",
@@ -104,16 +100,6 @@ struct HowToUseView: View {
                         HelpItem(
                             symbol: "",
                             text: "Open the device Settings -> Bluetooth \nand select the speaker to use. \nOr use AirPlay."
-                        )
-                    ]
-                ),
-
-                HelpSection(
-                    title: "Files",
-                    items: [
-                        HelpItem(
-                            symbol: "",
-                            text: "Adding songs to Files → On My iPhone → BonOdori \nis the same as importing files."
                         )
                     ]
                 )
