@@ -29,33 +29,40 @@ struct SoundEqualizerControl: View {
                     .frame(width: 360)
                     .padding(.bottom, 10)
                     
-                    VStack(alignment: .leading, spacing: 20) {
-                        ForEach(playerManager.audio.bands) { band in
-                            VStack(spacing: 8) {
-                                HStack {
-                                    Text(formatFrequency(band.frequency)).font(.caption2)
+                    ScrollView(.horizontal) {
+                        HStack(alignment: .center, spacing: 12) {
+                            ForEach(playerManager.audio.bands) { band in
+                                VStack(spacing: 4) {
+                                    Text("\(band.gain, specifier: "%.1f")")
+                                        .font(.caption2)
+                                        .monospacedDigit()
+                                        .frame(height: 20)
                                     
-                                    Slider(value: Binding(
-                                        get: { playerManager.audio.bands[band.id].gain },
-                                        set: { newValue in
-                                            playerManager.audio.setGain(newValue, at: band.id)
-                                        }
-                                    ),
-                                           in: -12...12,
-                                           step: 0.5
+                                    Slider(
+                                        value: Binding(
+                                            get: { playerManager.audio.bands[band.id].gain },
+                                            set: { newValue in
+                                                playerManager.audio.setGain(newValue, at: band.id)
+                                            }
+                                        ),
+                                        in: -12...12,
+                                        step: 0.5
                                     )
-                                    .frame(width: 330, height: 40)
+                                    .frame(width: 320, height: 50)
+                                    .rotationEffect(.degrees(-90))
+                                    .frame(width: 50, height: 320)
+                                    
+                                    Text(formatFrequency(band.frequency))
+                                        .font(.caption2)
+                                        .frame(height: 20)
                                 }
-                                
-                                Text("\(band.gain, specifier: "%.1f") dB")
-                                    .font(.caption2)
-                                    .monospacedDigit()
+                                .frame(width: 65, height: 370)
                             }
-                            .frame(maxWidth: .infinity)
                         }
+                        .padding(.vertical, 20)
+                        .padding(.horizontal)
                     }
-                    
-                }  // VStack
+                }
             }
         }
     }

@@ -93,6 +93,7 @@ struct ControlView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
                     SoundEqualizerControl()
+                 //   EqualizerChart()
                 } label: {
                     Image(systemName: "slider.horizontal.3")
                         .foregroundStyle(colorsModel.toolsColor)
