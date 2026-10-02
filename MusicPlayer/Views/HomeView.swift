@@ -146,22 +146,22 @@ struct HomeView: View {
         }
     }
     
-//    func updateTitleAndArtist() {
-//        var songkount = 0
-//        for song in songs {
-//            let info = SongSearchInfo.parse(title: song.title, folderName: song.folderName())
-//            song.lyrics.trackName = info.title
-//            song.lyrics.artistName = info.artist
-//            songkount += 1
-//            if songkount % 100 == 0 {
-//                print("---> update songkount: \(songkount)")
-//            }
-//        }
-//        do {
-//            try modelContext.save()
-//            print("---> update all done")
-//        } catch {
-//            print(error)
-//        }
-//    }
+    func updateTitleAndArtist() {
+        var songkount = 0
+        for song in songs {
+            let info = SongSearchInfo.parse(title: song.title, folderName: song.folderName())
+            song.lyrics.trackName = info.title
+            song.lyrics.artistName = info.artist
+            songkount += 1
+            if songkount % 100 == 0 {
+                print("---> update songkount: \(songkount)")
+            }
+        }
+        do {
+            try modelContext.save()
+            print("---> update all done")
+        } catch {
+            print(error)
+        }
+    }
 }

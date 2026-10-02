@@ -118,7 +118,7 @@ struct SettingsView: View {
         
         Task {
             do {
-                let importer = try MusicImporter( modelContext: modelContext)
+                let importer = try MusicImporter(modelContext: modelContext)
                 
                 if let rootURL = urls.first {
                     let importedFolders = try await importer.importFolderContents(at: rootURL)
@@ -153,5 +153,5 @@ struct SettingsView: View {
             isBusy = false
         }
     }
-    
+
 }

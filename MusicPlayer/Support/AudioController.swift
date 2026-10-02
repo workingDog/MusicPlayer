@@ -210,6 +210,7 @@ final class AudioController {
 
         playbackStartedAt = .now
         try playerNode.playAudio()
+     //   playerNode.play()
     }
     
     func seek(to time: TimeInterval) {
@@ -255,6 +256,7 @@ final class AudioController {
 
         do {
             try playerNode.playAudio()
+         //   playerNode.play()
         } catch {
             print("Seek playback error:", error)
         }

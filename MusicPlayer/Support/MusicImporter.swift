@@ -37,7 +37,7 @@ final class MusicImporter {
 
         let title = sourceURL.deletingPathExtension().lastPathComponent
         let importedFolder = generalFolder()
-        
+
         let song = LibrarySong(
             title: title,
             duration: 0,
@@ -47,7 +47,15 @@ final class MusicImporter {
             lyrics: LyricsModel(),
             isFavorite: true
         )
+
+        // update trackName and artistName
+        let info = SongSearchInfo.parse(title: title, folderName: song.folderName())
+        song.lyrics.trackName = info.title
+        song.lyrics.artistName = info.artist
         
+        print("---> song.lyrics.trackName: \(song.lyrics.trackName)")
+        print("---> song.lyrics.artistName: \(song.lyrics.artistName)")
+
         modelContext.insert(song)
 
         try modelContext.save()
@@ -152,6 +160,9 @@ final class MusicImporter {
             let info = SongSearchInfo.parse(title: song.title, folderName: song.folderName())
             song.lyrics.trackName = info.title
             song.lyrics.artistName = info.artist
+            
+            print("---> song.lyrics.trackName: \(song.lyrics.trackName)")
+            print("---> song.lyrics.artistName: \(song.lyrics.artistName)")
             
             modelContext.insert(song)
         }
