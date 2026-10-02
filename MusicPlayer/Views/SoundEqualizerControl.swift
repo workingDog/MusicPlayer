@@ -27,7 +27,8 @@ struct SoundEqualizerControl: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 360)
-                    .padding(.bottom, 10)
+
+                    Text("dB").font(.title3).offset(y: 30)
                     
                     ScrollView(.horizontal) {
                         HStack(alignment: .center, spacing: 12) {
