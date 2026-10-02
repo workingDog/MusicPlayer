@@ -92,6 +92,9 @@ struct HomeView: View {
                    let prac = practiceSets.first(where: {$0.id == uuidLast}) {
                     appState.selectedPracticeSet = prac
                 }
+                
+                // remove duplicates from SwiftData bookmarks
+                // removeDuplicates()
 
                 // do this only once
               //  updateTitleAndArtist()
@@ -164,4 +167,15 @@ struct HomeView: View {
             print(error)
         }
     }
+    
+    func removeDuplicates() {
+        do {
+            let importer = try MusicImporter(modelContext: modelContext)
+            //     importer.printDuplicateSongs()
+            importer.removeImportedSongDuplicates()
+        } catch {
+            print(error)
+        }
+    }
+    
 }

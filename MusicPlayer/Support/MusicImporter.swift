@@ -226,5 +226,172 @@ final class MusicImporter {
         
         return importedFolders
     }
+
     
+    
+    /*
+    func removeDuplicateSongs() {
+        do {
+            let songs = try modelContext.fetch(FetchDescriptor<LibrarySong>())
+
+            var seenPaths = Set<String>()
+            var duplicates = [LibrarySong]()
+
+            for song in songs {
+                var isStale = false
+                let url = try URL(
+                    resolvingBookmarkData: song.bookmark,
+                    options: [], //[.withSecurityScope],
+                    relativeTo: nil,
+                    bookmarkDataIsStale: &isStale
+                )
+
+                let path = url.standardizedFileURL.path
+
+                if seenPaths.contains(path) {
+                    duplicates.append(song)
+                } else {
+                    seenPaths.insert(path)
+                }
+            }
+
+            for song in duplicates {
+                modelContext.delete(song)
+            }
+
+            try modelContext.save()
+
+            print("Removed \(duplicates.count) duplicate songs")
+        } catch {
+            print("Failed to remove duplicate songs:", error)
+        }
+    }
+    */
+    
+    func removeImportedSongDuplicates() {
+        do {
+            let songs = try modelContext.fetch(FetchDescriptor<LibrarySong>())
+
+            var songsByPath: [String: [LibrarySong]] = [:]
+
+            for song in songs {
+                do {
+                    var isStale = false
+                    let url = try URL(
+                        resolvingBookmarkData: song.bookmark,
+                        options: [],
+                        relativeTo: nil,
+                        bookmarkDataIsStale: &isStale
+                    )
+                    let path = url.standardizedFileURL.path
+                    songsByPath[path, default: []].append(song)
+                } catch {
+                    print("❌ Cannot resolve bookmark:", song.title, error)
+                }
+            }
+
+            var deletedCount = 0
+
+            for songs in songsByPath.values where songs.count > 1 {
+                
+                // just these songs in the folder "Imported Songs"
+                for song in songs where song.folder?.name == "Imported Songs" {
+                    print("Deleting:", song.title, song.songid)
+                    modelContext.delete(song)
+                    deletedCount += 1
+                }
+                
+                // general case
+//                for song in songs {
+//                    print("Deleting:", song.title, song.songid)
+//                    modelContext.delete(song)
+//                    deletedCount += 1
+//                }
+            }
+
+            try modelContext.save()
+
+            print("Deleted \(deletedCount) duplicate songs.")
+
+        } catch {
+            print("❌ Failed to remove duplicates:", error)
+        }
+    }
+    
+    func printDuplicateSongs() {
+        do {
+            let songs = try modelContext.fetch(
+                FetchDescriptor<LibrarySong>(sortBy: [SortDescriptor(\.title)])
+            )
+
+            var songsByPath: [String: [LibrarySong]] = [:]
+
+            for song in songs {
+                do {
+                    var isStale = false
+
+                    let url = try URL(
+                        resolvingBookmarkData: song.bookmark,
+                        options: [], // [.withSecurityScope],
+                        relativeTo: nil,
+                        bookmarkDataIsStale: &isStale
+                    )
+
+                    let path = url.standardizedFileURL.path
+                    songsByPath[path, default: []].append(song)
+
+                    if isStale {
+                        print("⚠️ Stale bookmark: \(song.title)")
+                        print("   \(path)")
+                    }
+                } catch {
+                    print("❌ Cannot resolve bookmark: \(song.title)")
+                    print("   \(error)")
+                }
+            }
+
+            let duplicateGroups = songsByPath.filter { $0.value.count > 1 }
+
+            print("")
+            print("========================================")
+            print("Duplicate bookmark report")
+            print("========================================")
+            print("Total songs: \(songs.count)")
+            print("Duplicate groups: \(duplicateGroups.count)")
+            print("Duplicate records: \(duplicateGroups.values.reduce(0) { $0 + $1.count - 1 })")
+            print("========================================")
+            
+//            for (path, songs) in duplicateGroups.sorted(by: { $0.key < $1.key }) {
+//                print("")
+//                print("DUPLICATE:")
+//                print(path)
+//
+//                for (index, song) in songs.enumerated() {
+//                    print("  \(index + 1). \(song.title)")
+//                    print("     songid: \(song.songid)")
+//                    print("     folder: \(song.folder?.name ?? "No folder")")
+//                }
+//            }
+            
+            for (path, songs) in songsByPath where songs.count > 1 {
+                let importedSongs = songs.filter {$0.folder?.name == "Imported Songs"}
+                for song in importedSongs {
+                    print("WOULD DELETE:")
+                    print("  \(song.title)")
+                    print("  songid: \(song.songid)")
+                    print("  folder: \(song.folder?.name ?? "No folder")")
+                    print("  path: \(path)")
+                    print("")
+                }
+            }
+        
+            print("")
+            print("========================================")
+            print("End duplicate report")
+            print("========================================")
+
+        } catch {
+            print("❌ Failed to fetch songs:", error)
+        }
+    }
 }
