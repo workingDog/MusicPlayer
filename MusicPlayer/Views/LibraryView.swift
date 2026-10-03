@@ -17,6 +17,7 @@ enum SearchType: String, CaseIterable {
 struct LibraryView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(ColorsModel.self) var colorsModel
+    @Environment(VoiceSearch.self) var voiceSearch
     
     @Query(sort: \LibrarySong.title) private var songs: [LibrarySong]
     @Query(sort: \PracticeSet.title) private var practiceSets: [PracticeSet]
@@ -28,6 +29,7 @@ struct LibraryView: View {
     @State private var songToDelete: LibrarySong?
     @State private var showDeleteAlert = false
     @State private var showSelectedFirst = false
+    @State private var micOn = false
     
     @State private var expandedArtists: Set<String> = []
     
@@ -158,6 +160,22 @@ struct LibraryView: View {
                 }
             }
             ToolbarItem(placement: .automatic) {
+                Button {
+                    if micOn {
+                        micOn = false
+                        Task {
+                            searchText = await voiceSearch.stop()
+                        }
+                    } else {
+                        micOn = true
+                        voiceSearch.start()
+                    }
+                } label: {
+                    Image(systemName: micOn ? "microphone.fill" : "microphone")
+                }
+                .tint(micOn ? Color.red : Color.black)
+            }
+            ToolbarItem(placement: .automatic) {
                 ShareLinkView().disabled(selectedSongs.isEmpty)
             }
         }
@@ -192,7 +210,7 @@ struct LibraryView: View {
             .foregroundStyle(urls.isEmpty ? .secondary: .primary)
         }
     }
-    
+
     func selectedSongsURLs() -> [URL] {
         songs
             .filter { selectedSongs.contains($0.songid) }

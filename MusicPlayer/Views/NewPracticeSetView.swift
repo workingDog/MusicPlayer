@@ -12,12 +12,14 @@ struct NewPracticeSetView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
     @Environment(ColorsModel.self) var colorsModel
+    @Environment(VoiceSearch.self) var voiceSearch
     
     @Query(sort: \LibrarySong.title) private var songs: [LibrarySong]
     
     @State private var newSet = PracticeSet(title: "", created: Date(), modified: Date(), songs: [])
     @State private var selectedSongs: Set<UUID> = []
     @State private var searchText = ""
+    @State private var micOn = false
     @State private var searchType: SearchType = .track
     
     var filteredSongs: [LibrarySong] {
@@ -127,6 +129,24 @@ struct NewPracticeSetView: View {
         }
         .navigationTitle("Create Playlist")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    if micOn {
+                        micOn = false
+                        Task {
+                            searchText = await voiceSearch.stop()
+                        }
+                    } else {
+                        micOn = true
+                        voiceSearch.start()
+                    }
+                } label: {
+                    Image(systemName: micOn ? "microphone.fill" : "microphone")
+                }
+                .tint(micOn ? Color.red : Color.black)
+            }
+        }
         .onAppear {
             reset()
         }

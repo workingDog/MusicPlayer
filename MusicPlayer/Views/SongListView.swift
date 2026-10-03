@@ -12,11 +12,13 @@ struct SongListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(ColorsModel.self) private var colorsModel
+    @Environment(VoiceSearch.self) var voiceSearch
     
     @Query(sort: \LibrarySong.title) private var songs: [LibrarySong]
     
     @State private var selectedSongs: Set<UUID> = []
     @State private var searchText = ""
+    @State private var micOn = false
     @State private var showSelectedFirst = false
     @State private var searchType: SearchType = .track
     
@@ -157,6 +159,22 @@ struct SongListView: View {
                     } label: {
                         Image(systemName: "arrow.up.arrow.down")
                     }
+                }
+                ToolbarItem(placement: .automatic) {
+                    Button {
+                        if micOn {
+                            micOn = false
+                            Task {
+                                searchText = await voiceSearch.stop()
+                            }
+                        } else {
+                            micOn = true
+                            voiceSearch.start()
+                        }
+                    } label: {
+                        Image(systemName: micOn ? "microphone.fill" : "microphone")
+                    }
+                    .tint(micOn ? Color.red : Color.black)
                 }
             }
             .onAppear {

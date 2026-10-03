@@ -14,6 +14,7 @@ struct MusicPlayerApp: App {
     @State private var colorsModel = ColorsModel()
     @State private var appState = AppState()
     @State private var playerManager = PlayerManager()
+    @State private var voiceSearch = VoiceSearch()
     
     @AppStorage("appLanguage") private var appLanguage = AppLanguage.systemDefault
     
@@ -52,6 +53,7 @@ struct MusicPlayerApp: App {
                 .environment(colorsModel)
                 .environment(appState)
                 .environment(playerManager)
+                .environment(voiceSearch)
                 .environment(\.networker, networker)
                 .environment(\.locale, Locale(identifier: appLanguage))
                 .preferredColorScheme(.light)
