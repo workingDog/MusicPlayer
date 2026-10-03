@@ -100,13 +100,16 @@ final class VoiceSearch {
 
         guard !Task.isCancelled else { return }
 
-        let locale = Locale.current
+         let locale = Locale.current
+      //  let locale = Locale(identifier: "en-US")
 
         guard let supportedLocale = await SpeechTranscriber.supportedLocale(
             equivalentTo: locale
         ) else {
             throw VoiceSearchError.unsupportedLocale
         }
+        
+        print("Voice search locale:", supportedLocale.identifier)
 
         guard SpeechTranscriber.isAvailable else {
             throw VoiceSearchError.speechUnavailable
@@ -170,7 +173,14 @@ final class VoiceSearch {
         guard !Task.isCancelled, isListening else { return }
 
         let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.record, mode: .spokenAudio)
+  //      try audioSession.setCategory(.record, mode: .spokenAudio)
+        
+        try audioSession.setCategory(
+            .playAndRecord,
+            mode: .spokenAudio,
+            options: [.defaultToSpeaker, .allowBluetoothHFP]
+        )
+
         try audioSession.setActive(
             true,
             options: .notifyOthersOnDeactivation
