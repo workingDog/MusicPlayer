@@ -21,29 +21,34 @@ struct NewPracticeSetView: View {
     @State private var searchType: SearchType = .track
     
     var filteredSongs: [LibrarySong] {
-        let filtered: [LibrarySong]
         if searchText.isEmpty {
-            filtered = songs
-        } else {
-            filtered = songs.filter { song in
-                switch searchType {
-                case .track:
-                    song.lyrics.trackName?.localizedCaseInsensitiveContains(searchText) == true
-                case .artist:
-                    song.lyrics.artistName?.localizedCaseInsensitiveContains(searchText) == true
-                }
-            }
+            return songs
         }
-        return filtered.sorted { lhs, rhs in
-            let lhsSelected = selectedSongs.contains(lhs.songid)
-            let rhsSelected = selectedSongs.contains(rhs.songid)
-
-            if lhsSelected != rhsSelected {
-                return lhsSelected
+        return songs.filter { song in
+            switch searchType {
+            case .track:
+                song.lyrics.trackName?.localizedCaseInsensitiveContains(searchText) == true
+            case .artist:
+                song.lyrics.artistName?.localizedCaseInsensitiveContains(searchText) == true
             }
-            return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
         }
     }
+    
+    var songsByArtist: [(artist: String, songs: [LibrarySong])] {
+        let groups = Dictionary(grouping: filteredSongs) { song in
+            song.lyrics.artistName?.isEmpty == false ? song.lyrics.artistName! : "Unknown Artist"
+        }
+        return groups.map { artist, songs in
+            let sortedSongs = songs.sorted {
+                ($0.lyrics.trackName ?? $0.title).localizedStandardCompare($1.lyrics.trackName ?? $1.title) == .orderedAscending
+            }
+            return (artist, sortedSongs)
+        }.sorted {
+            return $0.artist.localizedStandardCompare($1.artist) == .orderedAscending
+        }
+    }
+    
+    @State private var expandedArtists: Set<String> = []
     
     var body: some View {
         ZStack {
@@ -65,29 +70,54 @@ struct NewPracticeSetView: View {
                 .padding(.horizontal, 15)
                 
                 List {
-                    Section(header: Text("Songs")) {
-                        ForEach(filteredSongs) { song in
-                            Button {
-                                toggle(song)
-                            } label: {
-                                HStack {
-                                    Image(systemName: selectedSongs.contains(song.songid)
-                                          ? "checkmark.circle.fill"
-                                          : "circle")
-                                    .font(.title2)
-                                    .foregroundStyle(selectedSongs.contains(song.songid)
-                                                     ? colorsModel.tickmarkColor
-                                                     : .secondary
-                                    )
-                                    Text(song.title).font(.title2)
-                                    Spacer()
+                    ForEach(songsByArtist, id: \.artist) { group in
+                        DisclosureGroup(
+                            isExpanded: Binding(
+                                get: { expandedArtists.contains(group.artist) },
+                                set: { expanded in
+                                    if expanded {
+                                        expandedArtists.insert(group.artist)
+                                    } else {
+                                        expandedArtists.remove(group.artist)
+                                    }
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .contentShape(Rectangle())
+                            )
+                        ) {
+                            ForEach(group.songs) { song in
+                                Button {
+                                    toggle(song)
+                                } label: {
+                                    HStack {
+                                        Image(systemName:
+                                                selectedSongs.contains(song.songid)
+                                                ? "checkmark.circle.fill"
+                                                : "circle")
+                                            .foregroundStyle(colorsModel.tickmarkColor)
+                                        
+                                        VStack(alignment: .leading) {
+                                            Text(song.lyrics.trackName ?? song.title)
+                                                .bold()
+                                                .foregroundStyle(Color.primary)
+                                            Text(song.lyrics.artistName ?? "")
+                                                .foregroundStyle(Color.primary)
+                                        }
+                                        
+                                        Spacer()
+                                    }
+                                }
+                                .listRowBackground(Color.clear)
+                                .id(song.songid)
                             }
-                            .buttonStyle(.plain)
-                            .listRowBackground(Color.clear)
+                        } label: {
+                            HStack {
+                                Text(group.artist)
+                                    .bold()
+                                Spacer()
+                                Text("\(group.songs.count)")
+                                    .foregroundStyle(.secondary)
+                            }
                         }
+                        .listRowBackground(Color.clear)
                     }
                 }
                 .scrollContentBackground(.hidden)
