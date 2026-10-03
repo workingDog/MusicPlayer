@@ -242,5 +242,5 @@ struct LibraryView: View {
         selectedSongs.remove(song.songid)
         modelContext.delete(song)
     }
-    
+
 }

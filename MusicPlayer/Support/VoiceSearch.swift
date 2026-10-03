@@ -100,16 +100,13 @@ final class VoiceSearch {
 
         guard !Task.isCancelled else { return }
 
-         let locale = Locale.current
-      //  let locale = Locale(identifier: "en-US")
+        let locale = Locale.current
 
         guard let supportedLocale = await SpeechTranscriber.supportedLocale(
             equivalentTo: locale
         ) else {
             throw VoiceSearchError.unsupportedLocale
         }
-        
-        print("Voice search locale:", supportedLocale.identifier)
 
         guard SpeechTranscriber.isAvailable else {
             throw VoiceSearchError.speechUnavailable
@@ -117,7 +114,7 @@ final class VoiceSearch {
 
         let transcriber = SpeechTranscriber(
             locale: supportedLocale,
-            preset: .progressiveTranscription
+            preset: .transcription  // .progressiveTranscription
         )
         self.transcriber = transcriber
 
@@ -173,18 +170,12 @@ final class VoiceSearch {
         guard !Task.isCancelled, isListening else { return }
 
         let audioSession = AVAudioSession.sharedInstance()
-  //      try audioSession.setCategory(.record, mode: .spokenAudio)
-        
         try audioSession.setCategory(
             .playAndRecord,
             mode: .spokenAudio,
             options: [.defaultToSpeaker, .allowBluetoothHFP]
         )
-
-        try audioSession.setActive(
-            true,
-            options: .notifyOthersOnDeactivation
-        )
+        try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
 
         let engine = AVAudioEngine()
         audioEngine = engine
@@ -220,7 +211,11 @@ final class VoiceSearch {
 
     private var currentText: String {
         let text = finalizedText + (finalizedText.isEmpty ? "" : " ") + volatileText
-        return text.trim().trimmingCharacters(in: .punctuationCharacters)
+        return text
+            .components(separatedBy: .punctuationCharacters)
+            .joined(separator: " ")
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ").trim()
     }
 
     private func cleanup() {
