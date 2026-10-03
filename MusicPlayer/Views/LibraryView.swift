@@ -29,37 +29,46 @@ struct LibraryView: View {
     @State private var showDeleteAlert = false
     @State private var showSelectedFirst = false
     
+    @State private var expandedArtists: Set<String> = []
+    
     let supportedAudioTypes = MusicImporter.supportedExtensions
         .compactMap { UTType(filenameExtension: $0) }
     
     var filteredSongs: [LibrarySong] {
-        let filtered: [LibrarySong]
-        if searchText.isEmpty {
-            filtered = songs
-        } else {
-            filtered = songs.filter { song in
-                switch searchType {
-                case .track:
-                    song.lyrics.trackName?.localizedCaseInsensitiveContains(searchText) == true
-                case .artist:
-                    song.lyrics.artistName?.localizedCaseInsensitiveContains(searchText) == true
-                }
-            }
+        guard !searchText.isEmpty else {
+            return songs
         }
-        guard showSelectedFirst else {
-            return filtered
-        }
-        return filtered.sorted { lhs, rhs in
-            let lhsSelected = selectedSongs.contains(lhs.songid)
-            let rhsSelected = selectedSongs.contains(rhs.songid)
-
-            if lhsSelected != rhsSelected {
-                return lhsSelected
+        return songs.filter { song in
+            switch searchType {
+            case .track:
+                song.lyrics.trackName?.localizedCaseInsensitiveContains(searchText) == true
+            case .artist:
+                song.lyrics.artistName?.localizedCaseInsensitiveContains(searchText) == true
             }
-            return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
         }
     }
-
+    
+    var songsByArtist: [(artist: String, songs: [LibrarySong])] {
+        let groups = Dictionary(grouping: filteredSongs) { song in
+            song.lyrics.artistName?.isEmpty == false ? song.lyrics.artistName! : "Unknown Artist"
+        }
+        return groups.map { artist, songs in
+            let sortedSongs = songs.sorted {
+                ($0.lyrics.trackName ?? $0.title).localizedStandardCompare($1.lyrics.trackName ?? $1.title) == .orderedAscending
+            }
+            return (artist, sortedSongs)
+        }.sorted {
+            if showSelectedFirst {
+                let lhsSelected = $0.songs.contains { selectedSongs.contains($0.songid) }
+                let rhsSelected = $1.songs.contains { selectedSongs.contains($0.songid) }
+                if lhsSelected != rhsSelected {
+                    return lhsSelected
+                }
+            }
+            return $0.artist.localizedStandardCompare($1.artist) == .orderedAscending
+        }
+    }
+    
     var body: some View {
         ZStack {
             AppBackground().ignoresSafeArea()
@@ -76,34 +85,63 @@ struct LibraryView: View {
                 
                 List {
                     Section(header: Text("Select songs to share")) {
-                        ForEach(filteredSongs) { song in
-                            Button {
-                                toggle(song)
+                        ForEach(songsByArtist, id: \.artist) { group in
+                            DisclosureGroup(
+                                isExpanded: Binding(
+                                    get: { expandedArtists.contains(group.artist) },
+                                    set: { expanded in
+                                        if expanded {
+                                            expandedArtists.insert(group.artist)
+                                        } else {
+                                            expandedArtists.remove(group.artist)
+                                        }
+                                    }
+                                )
+                            ) {
+                                ForEach(group.songs) { song in
+                                    Button {
+                                        toggle(song)
+                                    } label: {
+                                        HStack {
+                                            Image(systemName: selectedSongs.contains(song.songid)
+                                                  ? "checkmark.circle.fill"
+                                                  : "circle")
+                                            .font(.title2)
+                                            .foregroundStyle(selectedSongs.contains(song.songid)
+                                                             ? colorsModel.tickmarkColor
+                                                             : .secondary)
+                                            VStack(alignment: .leading) {
+                                                Text(song.lyrics.trackName ?? song.title)
+                                                    .bold()
+                                                    .foregroundStyle(Color.primary)
+                                                Text("Used in \(usageCount(for: song)) Playlists")
+                                                    .font(.subheadline)
+                                                    .foregroundStyle(Color.primary)
+                                            }
+                                            Spacer()
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .contentShape(Rectangle())
+                                    }
+                                    .listRowBackground(Color.clear)
+                                    .swipeActions {
+                                        Button(role: .destructive) {
+                                            songToDelete = song
+                                            showDeleteAlert = true
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
+                                    }
+                                }
                             } label: {
                                 HStack {
-                                    Image(systemName: selectedSongs.contains(song.songid)
-                                          ? "checkmark.circle.fill"
-                                          : "circle")
-                                    .font(.title2)
-                                    .foregroundStyle(selectedSongs.contains(song.songid)
-                                                     ? colorsModel.tickmarkColor
-                                                     : .secondary
-                                    )
-                                    VStack(alignment: .leading) {
-                                        Text(song.lyrics.trackName ?? song.title).bold().foregroundStyle(Color.primary)
-                                        Text(song.lyrics.artistName ?? "").foregroundStyle(Color.primary)
-                                        Text("Used in \(usageCount(for: song)) Playlists")
-                                            .font(.subheadline)
-                                            .foregroundStyle(Color.primary)
-                                    }
+                                    Text(group.artist).bold()
                                     Spacer()
+                                    Text("\(group.songs.count)").foregroundStyle(.secondary)
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .contentShape(Rectangle())
                             }
                             .listRowBackground(Color.clear)
                         }
-                        .onDelete(perform: requestDelete)
                     }
                 }
                 .scrollContentBackground(.hidden)
