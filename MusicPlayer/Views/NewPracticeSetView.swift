@@ -64,7 +64,7 @@ struct NewPracticeSetView: View {
                     .foregroundStyle(.secondary)
                 
                 Picker("", selection: $searchType) {
-                    Text("Search track").tag(SearchType.track)
+                    Text("Search song").tag(SearchType.track)
                     Text("Search artist").tag(SearchType.artist)
                 }
                 .pickerStyle(.segmented)

@@ -68,7 +68,7 @@ struct SongListView: View {
             VStack(alignment: .leading, spacing: 20) {
                 
                 Picker("", selection: $searchType) {
-                    Text("Search track").tag(SearchType.track)
+                    Text("Search song").tag(SearchType.track)
                     Text("Search artist").tag(SearchType.artist)
                 }
                 .pickerStyle(.segmented)
