@@ -28,6 +28,7 @@ enum LRCLIBError: Error {
 
 final class LRCLIBClient {
     private let baseURL = URL(string: "https://lrclib.net/api")!
+    let lrclibid = "uffDOEor4luWEl3ltIARG5BFdaw29uImqIKBTIHVBYY"
 
     func lyrics(for info: SongSearchInfo, duration: Double? = nil) async throws -> LRCLIBLyrics {
 
@@ -80,6 +81,7 @@ final class LRCLIBClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue(lrclibid, forHTTPHeaderField: "Lrclib-App-Id")
 
         let (data, response) = try await URLSession.shared.data(for: request)
 
@@ -103,7 +105,9 @@ final class LRCLIBClient {
             resolvingAgainstBaseURL: false
         )!
 
-        components.queryItems = [ URLQueryItem(name: "q", value: query) ]
+        components.queryItems = [
+            URLQueryItem(name: "q", value: query)
+        ]
 
         guard let url = components.url else {
             throw LRCLIBError.invalidURL
@@ -111,6 +115,7 @@ final class LRCLIBClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue(lrclibid, forHTTPHeaderField: "Lrclib-App-Id")
 
         let (data, response) = try await URLSession.shared.data(for: request)
 

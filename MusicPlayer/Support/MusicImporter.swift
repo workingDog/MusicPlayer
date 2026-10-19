@@ -161,8 +161,8 @@ final class MusicImporter {
             song.lyrics.trackName = info.title
             song.lyrics.artistName = info.artist
             
-            print("---> song.lyrics.trackName: \(song.lyrics.trackName)")
-            print("---> song.lyrics.artistName: \(song.lyrics.artistName)")
+//            print("---> song.lyrics.trackName: \(song.lyrics.trackName)")
+//            print("---> song.lyrics.artistName: \(song.lyrics.artistName)")
             
             modelContext.insert(song)
         }

@@ -105,6 +105,7 @@ final class PlayerManager {
         } catch {
             loadedSong = nil
             currentSong = song
+            print("setSong song:", song.title)
             print("setSong error:", error)
         }
     }

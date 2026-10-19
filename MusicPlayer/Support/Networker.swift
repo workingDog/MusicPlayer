@@ -42,7 +42,7 @@ extension EnvironmentValues {
 struct Networker {
 
     // artists
-    let itunesServer = "https://itunes.apple.com/search?entity=song&limit=1"
+    let itunesServer = URL(string: "https://itunes.apple.com/search")!
     
     let decoder = JSONDecoder()
     
@@ -72,7 +72,12 @@ struct Networker {
     
     // Fetch the artist artwork from iTunes
     func fetchArtist(for queryText: String, tries: Int = 0) async throws -> Artist? {
-        var components = URLComponents(string: itunesServer)!
+        
+        var components = URLComponents(
+            url: itunesServer,
+            resolvingAgainstBaseURL: false
+        )!
+
         components.queryItems = [
             URLQueryItem(name: "term", value: queryText),
             URLQueryItem(name: "country", value: "US"),

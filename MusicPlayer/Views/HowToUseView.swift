@@ -44,6 +44,10 @@ struct HowToUseView: View {
                             text: "Share the selected songs"
                         ),
                         HelpItem(
+                            symbol: "microphone",
+                            text: "Speak the search you want"
+                        ),
+                        HelpItem(
                             symbol: "hand.draw",
                             text: "Swipe right to left to delete a song"
                         )
