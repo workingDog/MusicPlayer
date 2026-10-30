@@ -42,6 +42,9 @@ struct HomeView: View {
                 AppBackground().ignoresSafeArea()
                 VStack {
                     
+                    Text(title).font(.system(size: 34, design: .serif)).bold()
+                        .padding(10)
+                    
                     Text("\(practiceSets.count) playlist\(practiceSets.count == 1 ? "" : "s") ")
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 10)
@@ -99,7 +102,6 @@ struct HomeView: View {
                 // do this only once
               //  updateTitleAndArtist()
             }
-            .navigationTitle(title)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .navigationDestination(for: PracticeSet.self) { practiceSet in

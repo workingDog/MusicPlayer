@@ -57,6 +57,13 @@ struct MusicPlayerApp: App {
                 .environment(\.networker, networker)
                 .environment(\.locale, Locale(identifier: appLanguage))
                 .preferredColorScheme(.light)
+                .onAppear {
+                    #if targetEnvironment(macCatalyst)
+                    if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                        windowScene.titlebar?.titleVisibility = .hidden
+                    }
+                    #endif
+                }
         }
         .modelContainer(sharedModelContainer)
     }
