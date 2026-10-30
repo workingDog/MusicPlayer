@@ -40,5 +40,9 @@
 		<key>UIImageName</key>
 		<string>borderCollie</string>
 	</dict>
+    
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>To downloads and import files into your music library.</string>
+    
 </dict>
 </plist>

@@ -27,6 +27,7 @@ final class MusicImporter {
     
     func importSong(from sourceURL: URL) async throws -> Bool {
         let accessing = sourceURL.startAccessingSecurityScopedResource()
+        print("---> Security access granted: \(accessing)")
         defer {
             if accessing {
                 sourceURL.stopAccessingSecurityScopedResource()

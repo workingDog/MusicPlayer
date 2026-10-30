@@ -239,3 +239,88 @@ final class PracticeSong: Identifiable {
         self.order = order
     }
 }
+
+
+
+
+
+
+
+
+/*
+ 
+ 
+ // This file was generated from JSON Schema using quicktype, do not modify it directly.
+ // To parse the JSON, add this file to your project and do:
+ //
+ //   let welcome = try? JSONDecoder().decode(Welcome.self, from: jsonData)
+
+ import Foundation
+
+ // MARK: - LyricData
+ struct LyricData: Codable {
+     let alignedWords: [AlignedWord]
+     let waveformData: [Double]
+     let hootCer: Double
+     let isStreamed: Bool
+     let alignedLyrics: [AlignedLyric]
+
+     enum CodingKeys: String, CodingKey {
+         case alignedWords = "aligned_words"
+         case waveformData = "waveform_data"
+         case hootCer = "hoot_cer"
+         case isStreamed = "is_streamed"
+         case alignedLyrics = "aligned_lyrics"
+     }
+ }
+
+ // MARK: - AlignedLyric
+ struct AlignedLyric: Codable {
+     let text: String
+     let startS: Double
+     let endS: Double
+     let section: String
+     let words: [Word]
+
+     enum CodingKeys: String, CodingKey {
+         case text = "text"
+         case startS = "start_s"
+         case endS = "end_s"
+         case section = "section"
+         case words = "words"
+     }
+ }
+
+ // MARK: - Word
+ struct Word: Codable {
+     let text: String
+     let startS: Double
+     let endS: Double
+
+     enum CodingKeys: String, CodingKey {
+         case text = "text"
+         case startS = "start_s"
+         case endS = "end_s"
+     }
+ }
+
+ // MARK: - AlignedWord
+ struct AlignedWord: Codable {
+     let word: String
+     let success: Bool
+     let startS: Double
+     let endS: Double
+     let pAlign: Double
+
+     enum CodingKeys: String, CodingKey {
+         case word = "word"
+         case success = "success"
+         case startS = "start_s"
+         case endS = "end_s"
+         case pAlign = "p_align"
+     }
+ }
+
+ 
+ 
+ */
