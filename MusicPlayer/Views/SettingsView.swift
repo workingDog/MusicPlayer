@@ -89,6 +89,13 @@ struct SettingsView: View {
                     importType = .songs
                     showImport = true
                 } label: {
+                    Image(systemName: "square.and.arrow.down")
+                }
+            }
+            ToolbarItem(placement: .automatic) {
+                NavigationLink {
+                    LibraryView()
+                } label: {
                     Image(systemName: "music.note.list")
                 }
             }

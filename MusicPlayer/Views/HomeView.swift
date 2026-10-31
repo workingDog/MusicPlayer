@@ -126,11 +126,6 @@ struct HomeView: View {
                         Image(systemName: "plus")
                     }
                     NavigationLink {
-                        LibraryView()
-                    } label: {
-                        Image(systemName: "music.note.list")
-                    }
-                    NavigationLink {
                         SettingsView(songCount: $songCount)
                     } label: {
                         Image(systemName: "gearshape")

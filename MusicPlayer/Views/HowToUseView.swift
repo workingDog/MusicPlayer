@@ -32,27 +32,27 @@ struct HowToUseView: View {
                     ]
                 ),
                 
-                HelpSection(
-                    title: "Songs Library",
-                    items: [
-                        HelpItem(
-                            symbol: "arrow.up.arrow.down",
-                            text: "Order songs by selected songs"
-                        ),
-                        HelpItem(
-                            symbol: "square.and.arrow.up.fill",
-                            text: "Share the selected songs"
-                        ),
-                        HelpItem(
-                            symbol: "microphone",
-                            text: "Speak the search you want"
-                        ),
-                        HelpItem(
-                            symbol: "hand.draw",
-                            text: "Swipe right to left to delete a song"
-                        )
-                    ]
-                ),
+//                HelpSection(
+//                    title: "Songs Library",
+//                    items: [
+//                        HelpItem(
+//                            symbol: "arrow.up.arrow.down",
+//                            text: "Order songs by selected songs"
+//                        ),
+//                        HelpItem(
+//                            symbol: "square.and.arrow.up.fill",
+//                            text: "Share the selected songs"
+//                        ),
+//                        HelpItem(
+//                            symbol: "microphone",
+//                            text: "Speak the search you want"
+//                        ),
+//                        HelpItem(
+//                            symbol: "hand.draw",
+//                            text: "Swipe right to left to delete a song"
+//                        )
+//                    ]
+//                ),
 
                 HelpSection(
                     title: "Settings",
@@ -66,8 +66,12 @@ struct HowToUseView: View {
                             text: "Import folder of songs into the library"
                         ),
                         HelpItem(
-                            symbol: "music.note.list",
+                            symbol: "square.and.arrow.down",
                             text: "Import songs into the library"
+                        ),
+                        HelpItem(
+                            symbol: "music.note.list",
+                            text: "Show main library"
                         )
                     ]
                 ),
