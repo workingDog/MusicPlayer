@@ -95,7 +95,7 @@ struct ControlView: View {
                     SoundEqualizerControl()
                  //   EqualizerChart()
                 } label: {
-                    Image(systemName: "slider.horizontal.3")
+                    Image(systemName: "slider.vertical.3")
                         .foregroundStyle(colorsModel.toolsColor)
                 }
             }
