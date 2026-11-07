@@ -52,10 +52,25 @@ struct ControlView: View {
                 
                 Spacer()
                 
-                PlayerProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 15)
-                
+                HStack {
+                    PlayerProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 10)
+                    Spacer()
+                    Button {
+                        playerManager.restart()
+                    } label: {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 45, weight: .bold))
+                            .foregroundStyle(colorsModel.controlColor)
+                            .frame(width: 45, height: 45)
+                            .background(.ultraThinMaterial, in: Capsule())
+                    }
+                    .background(.thickMaterial, in: Capsule())
+                    .padding(.top, 65)
+                    .padding(.horizontal, 5)
+                }
+
                 SongPlayerView()
                     .padding(.top, 33)
                 

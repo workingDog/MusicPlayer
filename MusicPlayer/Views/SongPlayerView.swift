@@ -53,22 +53,7 @@ struct SongPlayerView: View {
                 .background(.thickMaterial, in: Capsule())
                 Spacer()
             }.padding(.top, 5)
-            HStack {
-                Spacer()
-                Button {
-                    playerManager.restart()
-                } label: {
-                    Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: size, weight: .bold))
-                        .foregroundStyle(colorsModel.controlColor)
-                        .frame(width: 90, height: 60)
-                        .background(.ultraThinMaterial, in: Capsule())
-                }
-                .background(.thickMaterial, in: Capsule())
-                Spacer()
-            }
-            .padding(.top, 8)
-         
+
             VStack(spacing: 3) {
                 SystemVolumeSlider(
                     minimumTrackColor: UIColor(colorsModel.controlColor),
