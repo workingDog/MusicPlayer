@@ -6,31 +6,16 @@
 //
 import Foundation
 import SwiftUI
+import LRCLIBKit
 
 
-struct LRCLIBLyrics: Decodable {
-    let id: Int
-    let name: String
-    let trackName: String
-    let artistName: String
-    let albumName: String?
-    let duration: Double?
-    let instrumental: Bool
-    let plainLyrics: String?
-    let syncedLyrics: String?
-}
-
-enum LRCLIBError: Error {
-    case invalidURL
-    case notFound
-    case invalidResponse
-}
+// ---> to be removed
 
 final class LRCLIBClient {
     private let baseURL = URL(string: "https://lrclib.net/api")!
     let lrclibid = "uffDOEor4luWEl3ltIARG5BFdaw29uImqIKBTIHVBYY"
 
-    func lyrics(for info: SongSearchInfo, duration: Double? = nil) async throws -> LRCLIBLyrics {
+    func lyrics(for info: SongSearchInfo, duration: Double? = nil) async throws -> LyricsRecord {
 
         // ---------------------------------------------------------
         // 1. Strongest attempt:
@@ -58,12 +43,12 @@ final class LRCLIBClient {
                 return result
             }
         }
-        throw LRCLIBError.notFound
+        throw ServerError.searchBothNil
     }
     
     // MARK: - /api/get
 
-    private func get(artist: String, title: String) async throws -> LRCLIBLyrics {
+    private func get(artist: String, title: String) async throws -> LyricsRecord {
 
         var components = URLComponents(
             url: baseURL.appendingPathComponent("get"),
@@ -76,7 +61,7 @@ final class LRCLIBClient {
         ]
 
         guard let url = components.url else {
-            throw LRCLIBError.invalidURL
+            throw ServerError.invalidResponse
         }
 
         var request = URLRequest(url: url)
@@ -86,19 +71,19 @@ final class LRCLIBClient {
         let (data, response) = try await URLSession.shared.data(for: request)
 
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw LRCLIBError.invalidResponse
+            throw ServerError.invalidResponse
         }
 
         guard httpResponse.statusCode == 200 else {
-            throw LRCLIBError.notFound
+            throw ServerError.searchBothNil
         }
 
-        return try JSONDecoder().decode(LRCLIBLyrics.self, from: data)
+        return try JSONDecoder().decode(LyricsRecord.self, from: data)
     }
 
     // MARK: - /api/search
 
-    private func search(query: String) async throws -> [LRCLIBLyrics] {
+    private func search(query: String) async throws -> [LyricsRecord] {
 
         var components = URLComponents(
             url: baseURL.appendingPathComponent("search"),
@@ -110,7 +95,7 @@ final class LRCLIBClient {
         ]
 
         guard let url = components.url else {
-            throw LRCLIBError.invalidURL
+            throw ServerError.invalidResponse
         }
 
         var request = URLRequest(url: url)
@@ -122,15 +107,15 @@ final class LRCLIBClient {
         guard let httpResponse = response as? HTTPURLResponse,
               httpResponse.statusCode == 200
         else {
-            throw LRCLIBError.invalidResponse
+            throw ServerError.invalidResponse
         }
 
-        return try JSONDecoder().decode([LRCLIBLyrics].self, from: data)
+        return try JSONDecoder().decode([LyricsRecord].self, from: data)
     }
 
     // MARK: - Matching
 
-    private func bestMatch(_ results: [LRCLIBLyrics], info: SongSearchInfo) -> LRCLIBLyrics? {
+    private func bestMatch(_ results: [LyricsRecord], info: SongSearchInfo) -> LyricsRecord? {
         guard !results.isEmpty else {
             return nil
         }
@@ -138,14 +123,14 @@ final class LRCLIBClient {
         return scored.sorted { $0.1 > $1.1 }.first?.0
     }
 
-    private func isGoodMatch(_ result: LRCLIBLyrics, info: SongSearchInfo) -> Bool {
+    private func isGoodMatch(_ result: LyricsRecord, info: SongSearchInfo) -> Bool {
         score(result, against: info) >= 70
     }
 
-    private func score(_ result: LRCLIBLyrics, against info: SongSearchInfo) -> Int {
+    private func score(_ result: LyricsRecord, against info: SongSearchInfo) -> Int {
 
         let wantedTitle = normalize(info.title)
-        let returnedTitle = normalize(result.trackName)
+        let returnedTitle = normalize(result.trackName ?? "")
 
         var score = 0
 
@@ -162,7 +147,7 @@ final class LRCLIBClient {
         // Artist match is very useful when we know the artist.
         if let artist = info.artist {
             let wantedArtist = normalize(artist)
-            let returnedArtist = normalize(result.artistName)
+            let returnedArtist = normalize(result.artistName ?? "")
 
             if wantedArtist == returnedArtist {
                 score += 30

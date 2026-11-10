@@ -1,0 +1,15 @@
+{
+  "originHash" : "0e5d59691c61ab9f147240dff3074f0c7f7f72921e30106437aebb334d070353",
+  "pins" : [
+    {
+      "identity" : "lrclibkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/workingDog/LRCLIBKit",
+      "state" : {
+        "branch" : "main",
+        "revision" : "b39023be13e34b701d5e8cce45b1129b8fc25df4"
+      }
+    }
+  ],
+  "version" : 3
+}

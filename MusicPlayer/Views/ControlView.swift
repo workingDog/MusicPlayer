@@ -6,6 +6,7 @@
 //
 import SwiftUI
 import SwiftData
+import LRCLIBKit
 
 
 struct ControlView: View {
@@ -25,7 +26,8 @@ struct ControlView: View {
     
     private let playbackRates: [String] = ["1"]
     
-    let client = LRCLIBClient()
+    let client = LrcClient()
+    let theClient = LRCLIBClient()
     
     
     var body: some View {
@@ -70,7 +72,7 @@ struct ControlView: View {
                     .padding(.top, 65)
                     .padding(.horizontal, 5)
                 }
-
+                
                 SongPlayerView()
                     .padding(.top, 33)
                 
@@ -108,7 +110,7 @@ struct ControlView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
                     SoundEqualizerControl()
-                 //   EqualizerChart()
+                    //   EqualizerChart()
                 } label: {
                     Image(systemName: "slider.vertical.3")
                         .foregroundStyle(colorsModel.toolsColor)
@@ -144,7 +146,7 @@ struct ControlView: View {
               let index = practiceSet.orderedSongs.firstIndex(where: {
                   $0.persistentModelID == current.persistentModelID
               })
-        else { return }
+                else { return }
         let nextIndex = index + 1
         guard nextIndex < practiceSet.orderedSongs.count else { return }
         autoPlayNext = true
@@ -213,33 +215,59 @@ struct ControlView: View {
         
         // already have the info
         if song.lyrics.lyricID != nil {
-            print("----> ControlView already have the info")
+            print("----> ControlView already has the info")
             return
         }
-
-        // get the lyrics first
-        let trackname = song.lyrics.trackName ?? song.title
-        let info = SongSearchInfo(title: trackname, artist: song.lyrics.artistName)
- 
+        
+        // get the basic info first
+        var term = song.searchTerm()
+        let info = SongSearchInfo(title: song.title, folderName: song.folderName())
+        
+        // get the artist and the artwork
+        var artist: Artist?
         do {
-            let lyrics = try await client.lyrics(for: info, duration: song.duration)
-            song.lyrics.plainLyrics = lyrics.plainLyrics
-        } catch {
-            print("ControlView LRCLIB lookup lyrics:", error)
-        }
-
-        // get the artwork
-        do {
-            var term = song.searchTerm()
-            if let artistName = song.lyrics.artistName, let trackName = song.lyrics.trackName {
-                term = artistName + " " + trackName
+            if let artistName = info.artist {
+                term = artistName + " " + info.title
             }
-            let artist = try await networker.fetchArtist(for: term)
-            song.lyrics.releaseDate = artist?.releaseDate
-            song.lyrics.imageData = artist?.imageData
+            artist = try await networker.fetchArtist(for: term)
         } catch {
             AppLogger.logPublic(error)
         }
+        
+        do {
+            var lyrics: LyricsRecord
+            
+            if let artist {
+                let durationSec = artist.trackTimeMillis.map { UInt($0 / 1000) }
+                lyrics = try await client.getLyrics(
+                    trackName: artist.trackName ?? "",
+                    artistName: artist.artistName ?? "",
+                    albumName: artist.collectionName ?? "",
+                    duration: durationSec
+                )
+                song.lyrics.releaseDate = artist.releaseDate
+                song.lyrics.imageData = artist.imageData
+            } else {
+                lyrics = try await theClient.lyrics(for: info, duration: song.duration)
+                song.lyrics.releaseDate = nil
+                song.lyrics.imageData = nil
+            }
+            
+            song.lyrics.lyricID = Int(lyrics.id)
+            song.lyrics.trackName = lyrics.trackName
+            song.lyrics.artistName = lyrics.artistName
+            song.lyrics.albumName = lyrics.albumName
+            song.lyrics.duration = lyrics.duration
+            song.lyrics.instrumental = lyrics.instrumental
+            song.lyrics.hasWordSync = lyrics.hasWordSync
+            song.lyrics.plainLyrics = lyrics.plainLyrics
+            song.lyrics.syncedLyrics = lyrics.syncedLyrics
+            song.lyrics.lyricsfile = lyrics.lyricsfile
+            
+        } catch {
+            print("ControlView lookup lyrics:", error)
+        }
+        
     }
-
+    
 }

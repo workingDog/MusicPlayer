@@ -58,19 +58,19 @@ struct Networker {
         guard let http = response as? HTTPURLResponse else { return }
         
         switch http.statusCode {
-        case 200..<300: return
-        case 401: throw APIError.apiError(reason: "Unauthorized")
-        case 402: throw APIError.apiError(reason: "Quota exceeded")
-        case 403: throw APIError.apiError(reason: "Resource forbidden")
-        case 404: throw APIError.apiError(reason: "Resource not found")
-        case 429: throw APIError.apiError(reason: "Requesting too quickly")
-        case 405..<500: throw APIError.apiError(reason: "Client error")
-        case 500..<600: throw APIError.apiError(reason: "Server error")
-        default: throw APIError.networkError(from: URLError(.badServerResponse))
+            case 200..<300: return
+            case 401: throw APIError.apiError(reason: "Unauthorized")
+            case 402: throw APIError.apiError(reason: "Quota exceeded")
+            case 403: throw APIError.apiError(reason: "Resource forbidden")
+            case 404: throw APIError.apiError(reason: "Resource not found")
+            case 429: throw APIError.apiError(reason: "Requesting too quickly")
+            case 405..<500: throw APIError.apiError(reason: "Client error")
+            case 500..<600: throw APIError.apiError(reason: "Server error")
+            default: throw APIError.networkError(from: URLError(.badServerResponse))
         }
     }
     
-    // Fetch the artist artwork from iTunes
+    // Fetch the artist and artwork from iTunes
     func fetchArtist(for queryText: String, tries: Int = 0) async throws -> Artist? {
         
         var components = URLComponents(

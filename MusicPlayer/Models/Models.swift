@@ -11,8 +11,6 @@ import SwiftData
 
 @Model
 final class LyricsModel {
-    @Attribute(.unique) var modelId = UUID()
-
     var lyricID: Int?
     
     var trackName: String?
@@ -20,14 +18,15 @@ final class LyricsModel {
     var albumName: String?
     var duration: Double?
     var instrumental: Bool?
+    var hasWordSync: Bool?
     var plainLyrics: String?
+    var syncedLyrics: String?
+    var lyricsfile: String?
     
     var releaseDate: Date?
     var imageData: Data?  // image of the artist cover
     
-    init() { }
-    
-    init(lyricID: Int? = nil, trackName: String? = nil, artistName: String? = nil, albumName: String? = nil, duration: Double? = nil, instrumental: Bool? = nil, plainLyrics: String? = nil, releaseDate: Date? = nil, imageData: Data? = nil) {
+    init(lyricID: Int? = nil, trackName: String? = nil, artistName: String? = nil, albumName: String? = nil, duration: Double? = nil, instrumental: Bool? = nil, hasWordSync: Bool? = nil, plainLyrics: String? = nil, syncedLyrics: String? = nil, lyricsfile: String? = nil, releaseDate: Date? = nil, imageData: Data? = nil) {
 
         self.lyricID = lyricID
         self.trackName = trackName
@@ -35,21 +34,12 @@ final class LyricsModel {
         self.albumName = albumName
         self.duration = duration
         self.instrumental = instrumental
+        self.hasWordSync = hasWordSync
         self.plainLyrics = plainLyrics
+        self.syncedLyrics = syncedLyrics
+        self.lyricsfile = lyricsfile
         self.releaseDate = releaseDate
         self.imageData = imageData
-    }
-    
-    init(_ lyrics: Lyrics) {
-        self.lyricID = lyrics.id
-        self.trackName = lyrics.trackName
-        self.artistName = lyrics.artistName
-        self.albumName = lyrics.albumName
-        self.duration = lyrics.duration
-        self.instrumental = lyrics.instrumental
-        self.plainLyrics = lyrics.plainLyrics
-        self.releaseDate = nil
-        self.imageData = nil
     }
 
 }
@@ -239,88 +229,3 @@ final class PracticeSong: Identifiable {
         self.order = order
     }
 }
-
-
-
-
-
-
-
-
-/*
- 
- 
- // This file was generated from JSON Schema using quicktype, do not modify it directly.
- // To parse the JSON, add this file to your project and do:
- //
- //   let welcome = try? JSONDecoder().decode(Welcome.self, from: jsonData)
-
- import Foundation
-
- // MARK: - LyricData
- struct LyricData: Codable {
-     let alignedWords: [AlignedWord]
-     let waveformData: [Double]
-     let hootCer: Double
-     let isStreamed: Bool
-     let alignedLyrics: [AlignedLyric]
-
-     enum CodingKeys: String, CodingKey {
-         case alignedWords = "aligned_words"
-         case waveformData = "waveform_data"
-         case hootCer = "hoot_cer"
-         case isStreamed = "is_streamed"
-         case alignedLyrics = "aligned_lyrics"
-     }
- }
-
- // MARK: - AlignedLyric
- struct AlignedLyric: Codable {
-     let text: String
-     let startS: Double
-     let endS: Double
-     let section: String
-     let words: [Word]
-
-     enum CodingKeys: String, CodingKey {
-         case text = "text"
-         case startS = "start_s"
-         case endS = "end_s"
-         case section = "section"
-         case words = "words"
-     }
- }
-
- // MARK: - Word
- struct Word: Codable {
-     let text: String
-     let startS: Double
-     let endS: Double
-
-     enum CodingKeys: String, CodingKey {
-         case text = "text"
-         case startS = "start_s"
-         case endS = "end_s"
-     }
- }
-
- // MARK: - AlignedWord
- struct AlignedWord: Codable {
-     let word: String
-     let success: Bool
-     let startS: Double
-     let endS: Double
-     let pAlign: Double
-
-     enum CodingKeys: String, CodingKey {
-         case word = "word"
-         case success = "success"
-         case startS = "start_s"
-         case endS = "end_s"
-         case pAlign = "p_align"
-     }
- }
-
- 
- 
- */

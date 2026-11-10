@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		C7168307306C7EF2003EC72C /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = C7168306306C7EF2003EC72C /* README.md */; };
+		C7D2F9A430A2CABB0026CEAA /* LRCLIBKit in Frameworks */ = {isa = PBXBuildFile; productRef = C7D2F9A330A2CABB0026CEAA /* LRCLIBKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +41,7 @@
 		C7332BEA306C7E9500119FC5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				C7D2F9A430A2CABB0026CEAA /* LRCLIBKit in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -79,6 +81,9 @@
 				C7332BEF306C7E9500119FC5 /* MusicPlayer */,
 			);
 			name = MusicPlayer;
+			packageProductDependencies = (
+				C7D2F9A330A2CABB0026CEAA /* LRCLIBKit */,
+			);
 			productName = MusicPlayer;
 			productReference = C7332BED306C7E9500119FC5 /* MusicPlayer.app */;
 			productType = "com.apple.product-type.application";
@@ -107,6 +112,9 @@
 			);
 			mainGroup = C7332BE4306C7E9500119FC5;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C7D2F9A230A2CABB0026CEAA /* XCRemoteSwiftPackageReference "LRCLIBKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C7332BEE306C7E9500119FC5 /* Products */;
 			projectDirPath = "";
@@ -399,6 +407,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C7D2F9A230A2CABB0026CEAA /* XCRemoteSwiftPackageReference "LRCLIBKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/workingDog/LRCLIBKit";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C7D2F9A330A2CABB0026CEAA /* LRCLIBKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C7D2F9A230A2CABB0026CEAA /* XCRemoteSwiftPackageReference "LRCLIBKit" */;
+			productName = LRCLIBKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = C7332BE5306C7E9500119FC5 /* Project object */;
 	validationLevel = 1;
