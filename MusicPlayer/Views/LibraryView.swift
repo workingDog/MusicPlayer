@@ -75,7 +75,7 @@ struct LibraryView: View {
         ZStack {
             AppBackground().ignoresSafeArea()
             
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 10) {
                 
                 Picker("", selection: $searchType) {
                     Text("Search song").tag(SearchType.track)
@@ -146,6 +146,8 @@ struct LibraryView: View {
                         }
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
             }

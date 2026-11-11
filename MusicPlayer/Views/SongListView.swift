@@ -65,7 +65,7 @@ struct SongListView: View {
         ZStack {
             AppBackground().ignoresSafeArea()
             
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 12) {
                 
                 Picker("", selection: $searchType) {
                     Text("Search song").tag(SearchType.track)
@@ -77,6 +77,7 @@ struct SongListView: View {
                 
                 Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
                     .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
                 
                 ScrollViewReader { proxy in
                     List {
@@ -116,7 +117,7 @@ struct SongListView: View {
                                         }
                                     }
                                     .listRowBackground(Color.clear)
-                                    .id(song.songid)
+        //                            .id(song.songid)
                                 }
                             } label: {
                                 HStack {
@@ -129,11 +130,12 @@ struct SongListView: View {
                                     }
                                     Text("\(group.songs.count)").foregroundStyle(.secondary)
                                 }
-                                
                             }
                             .listRowBackground(Color.clear)
                         }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .listStyle(.plain)
                     .scrollContentBackground(.hidden)
                     .searchable(
                         text: $searchText,
@@ -148,8 +150,6 @@ struct SongListView: View {
                     }
                 }
             }
-            
-            .padding()
             .navigationTitle(practiceSet.title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -157,13 +157,13 @@ struct SongListView: View {
                         dismiss()
                     }.foregroundStyle(Color.primary)
                 }
-                ToolbarItem(placement: .automatic) {
-                    Button {
-                        showSelectedFirst.toggle()
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                    }
-                }
+//                ToolbarItem(placement: .automatic) {
+//                    Button {
+//                        showSelectedFirst.toggle()
+//                    } label: {
+//                        Image(systemName: "arrow.up.arrow.down")
+//                    }
+//                }
                 ToolbarItem(placement: .automatic) {
                     Button {
                         if micOn {

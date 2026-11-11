@@ -83,6 +83,7 @@ struct ControlView: View {
                     .environment(colorsModel)
                     .environment(\.modelContext, modelContext)
             }
+         //   .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .alert("Rename Playlist", isPresented: $showEditSheet) {
             @Bindable var practiceSet = practiceSet
