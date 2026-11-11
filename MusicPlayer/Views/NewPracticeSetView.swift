@@ -144,6 +144,8 @@ struct NewPracticeSetView: View {
                         .listRowBackground(Color.clear)
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .listStyle(.plain)
                 .scrollContentBackground(.hidden)
             }
             .padding(.top, 20)
