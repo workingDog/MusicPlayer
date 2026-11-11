@@ -206,9 +206,6 @@ struct ControlView: View {
     }
     
     func findArtistAndLyrics() async {
-        
- //       await client.test()
-        
         guard let song = playerManager.currentSong else { return }
         if !playerManager.isCurrentSongLoaded {
             playerManager.setSong(song)

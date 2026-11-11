@@ -19,7 +19,7 @@ struct SongListView: View {
     @State private var selectedSongs: Set<UUID> = []
     @State private var searchText = ""
     @State private var micOn = false
-    @State private var showSelectedFirst = false
+    @State private var showSelectedFirst = true
     @State private var searchType: SearchType = .track
     
     var filteredSongs: [LibrarySong] {
@@ -120,12 +120,16 @@ struct SongListView: View {
                                 }
                             } label: {
                                 HStack {
-                                    Text(group.artist)
-                                        .bold()
+                                    Text(group.artist).bold()
                                     Spacer()
-                                    Text("\(group.songs.count)")
-                                        .foregroundStyle(.secondary)
+                                    if group.songs.contains(where: { selectedSongs.contains($0.songid) }) {
+                                        Circle()
+                                            .fill(.green)
+                                            .frame(width: 12, height: 12)
+                                    }
+                                    Text("\(group.songs.count)").foregroundStyle(.secondary)
                                 }
+                                
                             }
                             .listRowBackground(Color.clear)
                         }
