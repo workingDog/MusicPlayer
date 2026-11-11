@@ -25,9 +25,6 @@ struct ArtistView: View {
                 }
             }
         }
-        .onAppear {
-            
-        }
     }
     
     @ViewBuilder

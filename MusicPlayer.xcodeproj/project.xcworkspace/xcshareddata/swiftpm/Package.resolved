@@ -1,5 +1,5 @@
 {
-  "originHash" : "0e5d59691c61ab9f147240dff3074f0c7f7f72921e30106437aebb334d070353",
+  "originHash" : "be3ad31073acb06cfbe733921cd1c36ee2e8334f3ba80fc5e171291f7737bc1e",
   "pins" : [
     {
       "identity" : "lrclibkit",
@@ -7,7 +7,16 @@
       "location" : "https://github.com/workingDog/LRCLIBKit",
       "state" : {
         "branch" : "main",
-        "revision" : "b39023be13e34b701d5e8cce45b1129b8fc25df4"
+        "revision" : "e62f27a0ab1cc3fd4ab039150ae80dd1fb860811"
+      }
+    },
+    {
+      "identity" : "yams",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpsim/Yams",
+      "state" : {
+        "revision" : "a27b21e0c81c5bf42049b897a62aaf387e80f279",
+        "version" : "6.2.2"
       }
     }
   ],

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		C7168307306C7EF2003EC72C /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = C7168306306C7EF2003EC72C /* README.md */; };
+		C76DE0F130A3EE87002628AE /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = C76DE0F030A3EE87002628AE /* Yams */; };
 		C7D2F9A430A2CABB0026CEAA /* LRCLIBKit in Frameworks */ = {isa = PBXBuildFile; productRef = C7D2F9A330A2CABB0026CEAA /* LRCLIBKit */; };
 /* End PBXBuildFile section */
 
@@ -41,6 +42,7 @@
 		C7332BEA306C7E9500119FC5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				C76DE0F130A3EE87002628AE /* Yams in Frameworks */,
 				C7D2F9A430A2CABB0026CEAA /* LRCLIBKit in Frameworks */,
 			);
 		};
@@ -83,6 +85,7 @@
 			name = MusicPlayer;
 			packageProductDependencies = (
 				C7D2F9A330A2CABB0026CEAA /* LRCLIBKit */,
+				C76DE0F030A3EE87002628AE /* Yams */,
 			);
 			productName = MusicPlayer;
 			productReference = C7332BED306C7E9500119FC5 /* MusicPlayer.app */;
@@ -114,6 +117,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				C7D2F9A230A2CABB0026CEAA /* XCRemoteSwiftPackageReference "LRCLIBKit" */,
+				C76DE0EF30A3EE87002628AE /* XCRemoteSwiftPackageReference "Yams" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C7332BEE306C7E9500119FC5 /* Products */;
@@ -409,6 +413,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		C76DE0EF30A3EE87002628AE /* XCRemoteSwiftPackageReference "Yams" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jpsim/Yams";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.2.2;
+			};
+		};
 		C7D2F9A230A2CABB0026CEAA /* XCRemoteSwiftPackageReference "LRCLIBKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/workingDog/LRCLIBKit";
@@ -420,6 +432,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		C76DE0F030A3EE87002628AE /* Yams */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C76DE0EF30A3EE87002628AE /* XCRemoteSwiftPackageReference "Yams" */;
+			productName = Yams;
+		};
 		C7D2F9A330A2CABB0026CEAA /* LRCLIBKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C7D2F9A230A2CABB0026CEAA /* XCRemoteSwiftPackageReference "LRCLIBKit" */;

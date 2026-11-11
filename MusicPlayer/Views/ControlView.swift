@@ -27,9 +27,7 @@ struct ControlView: View {
     private let playbackRates: [String] = ["1"]
     
     let client = LrcClient()
-    let theClient = LRCLIBClient()
-    
-    
+  
     var body: some View {
         @Bindable var playerManager = playerManager
         
@@ -208,6 +206,9 @@ struct ControlView: View {
     }
     
     func findArtistAndLyrics() async {
+        
+ //       await client.test()
+        
         guard let song = playerManager.currentSong else { return }
         if !playerManager.isCurrentSongLoaded {
             playerManager.setSong(song)
@@ -215,7 +216,7 @@ struct ControlView: View {
         
         // already have the info
         if song.lyrics.lyricID != nil {
-            print("----> ControlView already has the info")
+            print("----> ControlView already has the lyrics")
             return
         }
         
@@ -248,7 +249,7 @@ struct ControlView: View {
                 song.lyrics.releaseDate = artist.releaseDate
                 song.lyrics.imageData = artist.imageData
             } else {
-                lyrics = try await theClient.lyrics(for: info, duration: song.duration)
+                lyrics = try await client.lyrics(for: info, duration: song.duration)
                 song.lyrics.releaseDate = nil
                 song.lyrics.imageData = nil
             }
