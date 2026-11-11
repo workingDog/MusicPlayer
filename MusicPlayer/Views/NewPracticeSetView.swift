@@ -71,6 +71,28 @@ struct NewPracticeSetView: View {
                 .frame(width: 240)
                 .padding(.horizontal, 15)
                 
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField("Search song...", text: $searchText)
+                        .textFieldStyle(.plain)
+                        .padding(10)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.secondary.opacity(0.5), lineWidth: 1)
+                        }
+                    if !searchText.isEmpty {
+                        Button {
+                            searchText = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(10)
+                
                 List {
                     ForEach(songsByArtist, id: \.artist) { group in
                         DisclosureGroup(
@@ -123,7 +145,6 @@ struct NewPracticeSetView: View {
                     }
                 }
                 .scrollContentBackground(.hidden)
-                .searchable(text: $searchText, placement: .automatic, prompt: "Search song...")
             }
             .padding(.top, 20)
         }
