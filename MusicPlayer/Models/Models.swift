@@ -11,7 +11,7 @@ import SwiftData
 
 @Model
 final class LyricsModel {
-    var lyricID: Int?
+    var lyricID: Int64?
     
     var trackName: String?
     var artistName: String?
@@ -26,7 +26,7 @@ final class LyricsModel {
     var releaseDate: Date?
     var imageData: Data?  // image of the artist cover
     
-    init(lyricID: Int? = nil, trackName: String? = nil, artistName: String? = nil, albumName: String? = nil, duration: Double? = nil, instrumental: Bool? = nil, hasWordSync: Bool? = nil, plainLyrics: String? = nil, syncedLyrics: String? = nil, lyricsfile: String? = nil, releaseDate: Date? = nil, imageData: Data? = nil) {
+    init(lyricID: Int64? = nil, trackName: String? = nil, artistName: String? = nil, albumName: String? = nil, duration: Double? = nil, instrumental: Bool? = nil, hasWordSync: Bool? = nil, plainLyrics: String? = nil, syncedLyrics: String? = nil, lyricsfile: String? = nil, releaseDate: Date? = nil, imageData: Data? = nil) {
 
         self.lyricID = lyricID
         self.trackName = trackName

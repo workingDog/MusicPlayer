@@ -254,7 +254,7 @@ struct ControlView: View {
                 song.lyrics.imageData = nil
             }
             
-            song.lyrics.lyricID = Int(lyrics.id)
+            song.lyrics.lyricID = lyrics.id
             song.lyrics.trackName = lyrics.trackName
             song.lyrics.artistName = lyrics.artistName
             song.lyrics.albumName = lyrics.albumName

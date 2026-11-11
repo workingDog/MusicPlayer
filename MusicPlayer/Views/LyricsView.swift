@@ -13,9 +13,7 @@ import Yams
 struct LyricsView: View {
     @Environment(\.networker) private var networker
     @Environment(PlayerManager.self) var playerManager
-    
-    let betterLyricsClient = LyricsTTMLClient()
-    
+
     let yamlDecoder = YAMLDecoder()
     
     let lyricsClient = LrcClient(
@@ -24,7 +22,7 @@ struct LyricsView: View {
     )
     
     @State private var isBusy: Bool = false
-    @State private var lyricsModel: LyricsModel?
+    @State private var lyricsRecord: LyricsRecord?
     @State private var lyricsfile: LyricsFile?
     
     var body: some View {
@@ -43,25 +41,13 @@ struct LyricsView: View {
         .task {
             do {
                 isBusy = true
-                lyricsModel = playerManager.currentPracticeSong?.song.lyrics
-  
-                if let rec = lyricsModel, let lyricsf = rec.lyricsfile {
-                    lyricsfile = try yamlDecoder.decode(LyricsFile.self, from: lyricsf)
+                if let lrc = playerManager.currentPracticeSong?.song.lyrics {
+                    let lid = lrc.lyricID ?? Int64.random(in: Int64.min...Int64.max)
+                    lyricsRecord = LyricsRecord(id: lid, name: lrc.artistName, trackName: lrc.trackName, artistName: lrc.artistName, albumName: lrc.albumName, duration: lrc.duration, instrumental: lrc.instrumental, hasWordSync: lrc.hasWordSync, plainLyrics: lrc.plainLyrics, syncedLyrics: lrc.syncedLyrics, lyricsfile: lrc.lyricsfile)
                     
-                    print("-----> LyricsView before lyricsfile: \(lyricsfile?.lines.count) \(lyricsModel?.hasWordSync) ")
-                    
-      //              print("\n-----> LyricsView before lyricsfile: \(lyricsfile)\n")
-                    
-                    // if no words/lines sync from lrclib, try the betterlyrics
-//                    if lyricsfile?.lines.count == 0 {
-//                        if let betterlyrics = await tryBetterlyrics(artist) {
-//                            if betterlyrics.lines.count > 0 {
-//                                lyricsfile = betterlyrics
-//                                print("\n-----> LyricsView after tryBetterlyrics: \(lyricsfile?.lines.count)\n")
-//                            }
-//                        }
-//                    }
-                    
+                    if let rec = lyricsRecord, let lyricsf = rec.lyricsfile {
+                        lyricsfile = try yamlDecoder.decode(LyricsFile.self, from: lyricsf)
+                    }
                 }
                 isBusy = false
             } catch {
@@ -75,41 +61,15 @@ struct LyricsView: View {
     
     @ViewBuilder
     var lyricsContent: some View {
-        if lyricsModel?.hasWordSync == true, let lyricsfile {
+        if lyricsRecord?.hasWordSync == true, let lyricsfile {
             SyncedLyricsView(lyrics: lyricsfile) {
-                Int(playerManager.currentTime)  // <--- in seconds
+                Int(playerManager.currentTime * 1000)  // <--- in milisec
             }
-            .onAppear{
-                print("-------> lyricsContent SyncedLyricsView")
-            }
-        } else if let lyrics = lyricsModel?.plainLyrics {
+        } else if let lyrics = lyricsRecord?.plainLyrics {
             Text(lyrics)
                 .font(.title2)
                 .padding(15)
-                .onAppear{
-                    print("-------> lyricsContent Text")
-                }
         }
-    }
-    
-    func tryBetterlyrics(_ artist: Artist) async -> LyricsFile? {
-        do {
-            if let name = artist.artistName,
-               let track = artist.trackName,
-               let album = artist.collectionName,
-               let duration = artist.trackTimeMillis {
-                
-                return try await betterLyricsClient.getLyricsFile(
-                    trackName: track,
-                    artistName: name,
-                    albumName: album,
-                    duration: UInt(duration / 1000)
-                )
-            }
-        } catch {
-            print(error)
-        }
-        return nil
     }
     
 }
@@ -191,7 +151,46 @@ struct SyncedLyricsView: View {
 }
 
 
+/*
+ 
+ func tryBetterlyrics(_ artist: Artist) async -> LyricsFile? {
+     do {
+         if let name = artist.artistName,
+            let track = artist.trackName,
+            let album = artist.collectionName,
+            let duration = artist.trackTimeMillis {
+             
+             return try await betterLyricsClient.getLyricsFile(
+                 trackName: track,
+                 artistName: name,
+                 albumName: album,
+                 duration: UInt(duration / 1000)
+             )
+         }
+     } catch {
+         print(error)
+     }
+     return nil
+ }
+ 
+ 
+//    let betterLyricsClient = LyricsTTMLClient()
+ 
+ 
+//              print("\n-----> LyricsView before lyricsfile: \(lyricsfile)\n")
+ 
+ // if no words/lines sync from lrclib, try the betterlyrics
+//                    if lyricsfile?.lines.count == 0 {
+//                        if let betterlyrics = await tryBetterlyrics(artist) {
+//                            if betterlyrics.lines.count > 0 {
+//                                lyricsfile = betterlyrics
+//                                print("\n-----> LyricsView after tryBetterlyrics: \(lyricsfile?.lines.count)\n")
+//                            }
+//                        }
+//                    }
 
+ 
+ */
 
 /*
  

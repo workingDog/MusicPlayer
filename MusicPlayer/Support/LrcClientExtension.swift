@@ -208,7 +208,7 @@ extension LrcClient {
         }
     }
     
-    // just for testin
+    // just for testing
     func test() async {
         print("----> in test ")
         do {
