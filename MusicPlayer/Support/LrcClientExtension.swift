@@ -22,7 +22,7 @@ extension LrcClient {
         // ---------------------------------------------------------
         
         if let artist = info.artist {
-            if let result = try? await get(artist: artist, title: info.title) {
+            if let result = try? await getLyrics(trackName: info.title, artistName: artist) {
                 if isGoodMatch(result, info: info) {
                     return result
                 }
@@ -40,69 +40,6 @@ extension LrcClient {
             }
         }
         throw ServerError.searchBothNil
-    }
-    
-    private func get(artist: String, title: String) async throws -> LyricsRecord {
-        
-        var components = URLComponents(
-            url: self.baseURL.appendingPathComponent("get"),
-            resolvingAgainstBaseURL: false
-        )!
-        
-        components.queryItems = [
-            URLQueryItem(name: "artist_name", value: artist),
-            URLQueryItem(name: "track_name", value: title)
-        ]
-        
-        guard let url = components.url else {
-            throw ServerError.invalidResponse
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.setValue(lrclibID, forHTTPHeaderField: "Lrclib-App-Id")
-        
-        let (data, response) = try await URLSession.shared.data(for: request)
-        
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw ServerError.invalidResponse
-        }
-        
-        guard httpResponse.statusCode == 200 else {
-            throw ServerError.searchBothNil
-        }
-        
-        return try JSONDecoder().decode(LyricsRecord.self, from: data)
-    }
-    
-    private func search(query: String) async throws -> [LyricsRecord] {
-        
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("search"),
-            resolvingAgainstBaseURL: false
-        )!
-        
-        components.queryItems = [
-            URLQueryItem(name: "q", value: query)
-        ]
-        
-        guard let url = components.url else {
-            throw ServerError.invalidResponse
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.setValue(lrclibID, forHTTPHeaderField: "Lrclib-App-Id")
-        
-        let (data, response) = try await URLSession.shared.data(for: request)
-        
-        guard let httpResponse = response as? HTTPURLResponse,
-              httpResponse.statusCode == 200
-                else {
-            throw ServerError.invalidResponse
-        }
-        
-        return try JSONDecoder().decode([LyricsRecord].self, from: data)
     }
     
     private func bestMatch(_ results: [LyricsRecord], info: SongSearchInfo) -> LyricsRecord? {
@@ -187,27 +124,7 @@ extension LrcClient {
         let rhsWords = Set(rhs.split(separator: " ").map(String.init))
         return lhsWords.intersection(rhsWords).count
     }
-    
-    // see: https://lrclib.net/
-    // https://lrclib.net/docs
-    
-    func findLyrics(_ artist: Artist) async throws -> LyricsRecord? {
-        guard let name = artist.artistName, let track = artist.trackName else {
-            return nil
-        }
-        do {
-            let durationSec = artist.trackTimeMillis.map { UInt($0 / 1000) }
-            return try await getLyrics(
-                trackName: track,
-                artistName: name,
-                albumName: artist.collectionName,
-                duration: durationSec
-            )
-        } catch let LRCLIBKit.ServerError.apiError(error, retryAfter: _) where error.statusCode == 404 {
-            return nil
-        }
-    }
-    
+
     // just for testing
     func test() async {
         print("----> in test ")
@@ -216,7 +133,7 @@ extension LrcClient {
             /*
              ----> test lyricsRecord: LyricsRecord(id: 36497565, name: Optional("Diffuse"), trackName: Optional("Diffuse"), artistName: Optional("acloudyskye"), albumName: Optional("In a while this will all be gone"), duration: Optional(227.0), instrumental: Optional(false), hasWordSync: Optional(true),
              */
-  //          print("\n----> test lyricsRecord: \(lyricsRecord)\n")
+            print("\n----> test lyricsRecord: \(lyricsRecord)\n")
         } catch {
             print(error)
         }
