@@ -100,7 +100,7 @@ struct HomeView: View {
                 // removeDuplicates()
 
                 // do this only once
-              //  updateTitleAndArtist()   
+                // updateTitleAndArtist()
             }
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)

@@ -117,7 +117,6 @@ struct SongListView: View {
                                         }
                                     }
                                     .listRowBackground(Color.clear)
-        //                            .id(song.songid)
                                 }
                             } label: {
                                 HStack {

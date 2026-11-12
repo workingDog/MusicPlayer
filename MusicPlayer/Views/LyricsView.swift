@@ -18,9 +18,9 @@ struct LyricsView: View {
     
     let lyricsClient = LrcClient(
         lrclibID: "uffDOEor4luWEl3ltIARG5BFdaw29uImqIKBTIHVBYY",
-        userAgent: "test1"
+        userAgent: "MusicPlayer/1.0"
     )
-    
+
     @State private var isBusy: Bool = false
     @State private var lyricsRecord: LyricsRecord?
     @State private var lyricsfile: LyricsFile?
@@ -220,26 +220,3 @@ struct SyncedLyricsView: View {
  }
  }
  */
-
-
-
-
-//    private func wordText1(_ words: [LyricWord]) -> some View {
-//        words.enumerated().reduce(Text("")) { result, element in
-//            let (index, word) = element
-//            let endMs = word.endMs ?? words.dropFirst(index + 1).first?.startMs
-//            let isCurrent = currentTimeMs >= word.startMs &&
-//                (endMs.map { currentTimeMs < $0 } ?? true)
-//
-//            return result + Text(word.text + " ")
-//                .foregroundColor(isCurrent ? .purple : .primary)
-//                .bold(isCurrent)
-//        }
-//    }
-
-
-//          VStack {
-//              Text("Playback: \(currentTimeMs) ms")
-//              LyricsSyncView(lyrics: lyrics, currentTimeMs: currentTimeMs)
-//          }
-

@@ -88,7 +88,7 @@ struct HowToUseView: View {
                             text: "Show the artist artwork and lyrics"
                         ),
                         HelpItem(
-                            symbol: "slider.horizontal.3",
+                            symbol: "slider.vertical.3",
                             text: "Song interactive audio equaliser"
                         ),
                         HelpItem(
