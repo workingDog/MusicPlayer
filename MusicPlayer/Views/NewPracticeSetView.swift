@@ -156,9 +156,9 @@ struct NewPracticeSetView: View {
             ToolbarItem(placement: .automatic) {
                 Button {
                     if micOn {
-                        micOn = false
                         Task {
                             searchText = await voiceSearch.stop()
+                            micOn = false
                         }
                     } else {
                         micOn = true
