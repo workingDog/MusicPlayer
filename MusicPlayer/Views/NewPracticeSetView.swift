@@ -60,8 +60,13 @@ struct NewPracticeSetView: View {
                 
                 NiceTextField(title: "Title", text: $newSet.title).padding(.horizontal, 10)
                 
-                Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
+                        .foregroundStyle(.secondary)
+                    Image(systemName: selectedSongs.count > 0 ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(colorsModel.tickmarkColor)
+                    Spacer()
+                }.padding(6)
                 
                 Picker("", selection: $searchType) {
                     Text("Search song").tag(SearchType.track)
@@ -134,11 +139,14 @@ struct NewPracticeSetView: View {
                             }
                         } label: {
                             HStack {
-                                Text(group.artist)
-                                    .bold()
+                                Text(group.artist).bold()
                                 Spacer()
-                                Text("\(group.songs.count)")
-                                    .foregroundStyle(.secondary)
+                                if group.songs.contains(where: { selectedSongs.contains($0.songid) }) {
+                                    Circle()
+                                        .fill(.green)
+                                        .frame(width: 12, height: 12)
+                                }
+                                Text("\(group.songs.count)").foregroundStyle(.secondary)
                             }
                         }
                         .listRowBackground(Color.clear)

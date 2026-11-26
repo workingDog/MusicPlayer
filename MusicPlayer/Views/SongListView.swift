@@ -74,10 +74,14 @@ struct SongListView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 240)
                 .padding(.horizontal, 15)
-                
-                Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
+
+                HStack {
+                    Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")
+                        .foregroundStyle(.secondary)
+                    Image(systemName: selectedSongs.count > 0 ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(colorsModel.tickmarkColor)
+                    Spacer()
+                }.padding(6)
                 
                 ScrollViewReader { proxy in
                     List {

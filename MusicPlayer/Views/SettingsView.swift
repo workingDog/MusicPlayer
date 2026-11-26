@@ -35,9 +35,13 @@ struct SettingsView: View {
             AppBackground().ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 15) {
-                Text("Total songs: \(songCount)")
-                    .bold()
-                    .padding(.vertical, 10)
+                HStack {
+                    Image(systemName: "music.note.list")
+                    Text("Total songs: \(songCount)")
+                    Spacer()
+                }
+                .bold()
+                .padding(.vertical, 10)
                 
                 if isBusy {
                     ProgressView()

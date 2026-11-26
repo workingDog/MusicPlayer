@@ -20,7 +20,7 @@ struct EqualizerChart: View {
             AppBackground().ignoresSafeArea()
             
             VStack(spacing: 0) {
-                Text("Preset")
+                Text("Preset EQ")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.primary)
                     .padding(.bottom, 8)
@@ -215,7 +215,7 @@ struct EqualizerChart: View {
             AppBackground().ignoresSafeArea()
             
             VStack {
-                Text("Preset")
+                Text("Preset EQ")
                     .font(.title2)
                     .padding(.bottom, 5)
                 

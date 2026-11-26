@@ -129,13 +129,105 @@ struct LyricLineView: View {
                 let isCurrent = currentTimeMs >= word.startMs &&
                 (endMs.map { currentTimeMs < $0 } ?? true)
                 
-                Text(word.text + " ")
-                    .foregroundStyle(isCurrent ? .purple : .primary)
-                    .bold(isCurrent)
+//                Text(word.text + " ")
+//                    .foregroundStyle(isCurrent ? .purple : .primary)
+//                    .bold(isCurrent)
+                
+                KaraokeWordView(word: word, isActive: isCurrent)
             }
         }
     }
     
+}
+
+struct KaraokeWordView3: View {
+    let word: LyricWord
+    let isActive: Bool
+
+    @State private var bounce = false
+
+    var body: some View {
+        VStack(spacing: 5) {
+            Circle()
+                .fill(isActive ? Color.purple : Color.clear)
+                .frame(width: 8, height: 8)
+                .offset(y: bounce ? -12 : 0)
+
+            Text(word.text)
+                .foregroundStyle(isActive ? Color.purple : Color.primary)
+                .fontWeight(isActive ? .semibold : .regular)
+        }
+        .onChange(of: isActive) { _, active in
+            if active {
+                bounce = false
+                withAnimation(.easeOut(duration: 0.18)) {
+                    bounce = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                    withAnimation(.easeIn(duration: 0.16)) {
+                        bounce = false
+                    }
+                }
+            }
+        }
+        .onAppear {
+            if isActive {
+                bounce = true
+            }
+        }
+    }
+}
+
+struct KaraokeWordView: View {
+    let word: LyricWord
+    let isActive: Bool
+
+    @State private var bounce = false
+
+    var body: some View {
+        VStack(spacing: 5) {
+            Circle()
+                .fill(isActive ? Color.purple : Color.clear)
+                .frame(width: 8, height: 8)
+                .offset(y: bounce ? -10 : 0)
+            
+            Text(word.text)
+                .foregroundStyle(isActive ? Color.purple : Color.primary)
+                .fontWeight(isActive ? .semibold : .regular)
+        }
+        .onChange(of: isActive) { _, active in
+            guard active else { return }
+            bounce = false
+            withAnimation(.interpolatingSpring(stiffness: 200, damping: 12)) {
+                bounce = true
+            }
+        }
+        .onAppear {
+            if isActive {
+                withAnimation(.interpolatingSpring(stiffness: 200, damping: 12)) {
+                    bounce = true
+                }
+            }
+        }
+    }
+}
+
+struct KaraokeWordView1: View {
+    let word: LyricWord
+    let isActive: Bool
+    
+    var body: some View {
+        VStack(spacing: 5) {
+            Circle()
+                .fill(isActive ? Color.purple : Color.clear)
+                .frame(width: 8, height: 8)
+            
+            Text(word.text)
+                .foregroundStyle(isActive ? Color.purple : Color.primary)
+                .fontWeight(isActive ? .semibold : .regular)
+        }
+        .animation(.easeInOut(duration: 0.12), value: isActive)
+    }
 }
 
 struct SyncedLyricsView: View {

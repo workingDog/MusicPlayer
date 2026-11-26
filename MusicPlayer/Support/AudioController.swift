@@ -150,18 +150,22 @@ final class AudioController {
             print("Audio graph error:", error)
         }
     }
-
+    
     private func connect(_ source: AVAudioNode, to destination: AVAudioNode) throws {
-#if targetEnvironment(macCatalyst)
-        if #available(macCatalyst 27.0, *) {
-            try engine.connectNode(source, to: destination, format: nil)
-        } else {
-            engine.connect(source, to: destination, format: nil)
-        }
-#else
-        engine.connect(source, to: destination, format: nil)
-#endif
+        try engine.connectNode(source, to: destination, format: nil)
     }
+
+//    private func connect(_ source: AVAudioNode, to destination: AVAudioNode) throws {
+//#if targetEnvironment(macCatalyst)
+//        if #available(macCatalyst 27.0, *) {
+//            try engine.connectNode(source, to: destination, format: nil)
+//        } else {
+//            engine.connect(source, to: destination, format: nil)
+//        }
+//#else
+//        engine.connect(source, to: destination, format: nil)
+//#endif
+//    }
 
     func load(url: URL) throws {
         stop()

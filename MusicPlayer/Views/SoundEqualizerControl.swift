@@ -19,7 +19,7 @@ struct SoundEqualizerControl: View {
             ScrollView {
                 VStack(spacing: 20) {
                     
-                    Text("Preset").font(.title2).padding(.bottom, 5)
+                    Text("Preset EQ").font(.title2).padding(.bottom, 5)
                     Picker("", selection: $playerManager.selectedPreset) {
                         ForEach(Preset.allCases) { preset in
                             Text(preset.rawValue).tag(preset)
