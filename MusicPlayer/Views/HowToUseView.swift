@@ -67,11 +67,11 @@ struct HowToUseView: View {
                         ),
                         HelpItem(
                             symbol: "square.and.arrow.down",
-                            text: "Import songs into the library"
+                            text: "Import selected songs into the library"
                         ),
                         HelpItem(
                             symbol: "music.note.list",
-                            text: "Show main library"
+                            text: "Show the main songs library"
                         )
                     ]
                 ),
@@ -89,7 +89,7 @@ struct HowToUseView: View {
                         ),
                         HelpItem(
                             symbol: "slider.vertical.3",
-                            text: "Song interactive audio equaliser"
+                            text: "Interactive audio equaliser"
                         ),
                         HelpItem(
                             symbol: "slider",

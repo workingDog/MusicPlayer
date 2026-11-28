@@ -46,11 +46,7 @@ struct SettingsView: View {
                 if isBusy {
                     ProgressView()
                 }
-                
-                Text("Language")
-                    .font(.title2)
-                    .padding(.top, 10)
-                
+
                 Picker("", selection: $appLanguage) {
                     ForEach(AppLanguage.allCases) { lang in
                         Text(lang.displayName)
@@ -62,15 +58,15 @@ struct SettingsView: View {
                 .padding(15)
                 
                 HStack {
-                    Text("Sleep timer ").font(.title2)
+                    Text("Sleep timer ").bold().font(.title2)
                     SleepTimerMenu(playerManager: playerManager)
                     Spacer()
                 }
                 .frame(width: 380)
                 .padding(.vertical, 20)
 
-                Text("Colors").font(.title2).padding(.bottom, 10)
-                ColorSettingsView()
+                Text("Colors").bold().font(.title2).padding(.bottom, 10)
+                ColorSettingsView().padding(.horizontal, 20)
                 
                 Spacer()
             }
