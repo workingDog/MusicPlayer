@@ -1,6 +1,6 @@
 # MusicPlayer
 
-**MusicPlayer** is a music player for playing my music collection.
+**MusicPlayer** is a music player for playing my music collection, Mac, iOS, iPad.
 
 No fancy dark theme or album artworks as the main features. The app is focused on playing the music and when available display the artwork and **lyrics** if desired.
 
@@ -13,7 +13,7 @@ Each folder contains audio files, in my case mp3. Each audio file is titled with
 
 The app stores references to the imported songs as **security-scoped bookmark** in a SwiftData database, rather than storing the audio files themselves.
 
-On my Mac I have **Tailscale** instaled and running as my own VPN. Similarly, I installed **Tailscale** client on my iPhone and linked my SSD drive to it, in the "Files" app "Shared" folder. So when I import all folders of songs, the app fetches the data links, and store the appropriate bookmarks. This can take quite a while but I only do this once.
+On my Mac I have **Tailscale** instaled and running as my own VPN. Similarly, I installed **Tailscale** client on my iPhone and linked my SSD drive to it, in the "Files" app "Shared" folder. So when I import all folders of songs, the app fetches the data info, and store the appropriate bookmarks. This can take quite a while but I only do this once.
 
 
 <p float="left">
@@ -31,5 +31,3 @@ On my Mac I have **Tailscale** instaled and running as my own VPN. Similarly, I 
 -   [LRCLIBKit](https://github.com/workingDog/LRCLIBKit) 
 
 -   [YAMLDecoder](https://github.com/jpsim/Yams)
-
--   [AudioStreaming](https://github.com/dimitris-c/AudioStreaming)
