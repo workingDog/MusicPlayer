@@ -1,11 +1,6 @@
 //
 //  AppleClient.swift
-//
-//  Created by Ringo Wathelet on 2026/09/21.
-//
-//
-//  AppleClient.swift
-//  MusicRadio
+//  MusicPlayer
 //
 //  Created by Ringo Wathelet on 2025/11/02.
 //

@@ -1,6 +1,6 @@
 //
 //  EqualizerView.swift
-//  BonOdori
+//  MusicPlayer
 //
 //  Created by Ringo Wathelet on 2025/11/03.
 //

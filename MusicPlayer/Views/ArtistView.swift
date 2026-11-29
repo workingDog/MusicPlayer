@@ -1,6 +1,6 @@
 //
-//  AetistView.swift
-//  Musak
+//  ArtistView.swift
+//  MusicPlayer
 //
 //  Created by Ringo Wathelet on 2026/09/21.
 //

@@ -1,6 +1,6 @@
 //
 //  ColorsModel.swift
-//  MusicRadio
+//  MusicPlayer
 //
 //  Created by Ringo Wathelet on 2025/11/12.
 //

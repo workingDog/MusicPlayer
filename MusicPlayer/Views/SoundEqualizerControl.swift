@@ -1,6 +1,6 @@
 //
 //  SoundEqualizerView.swift
-//  Musak
+//  MusicPlayer
 //
 //  Created by Ringo Wathelet on 2026/09/28.
 //

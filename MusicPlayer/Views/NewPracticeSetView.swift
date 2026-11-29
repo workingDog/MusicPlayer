@@ -1,6 +1,6 @@
 //
 //  NewPracticeSetView.swift
-//  BonOdori
+//  MusicPlayer
 //
 //  Created by Ringo Wathelet on 2026/06/27.
 //

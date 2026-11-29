@@ -1,6 +1,6 @@
 //
 //  LyricsTTMLClient.swift
-//  MusicRadio
+//  MusicPlayer
 //
 //  Created by Ringo Wathelet on 2026/11/09.
 //
