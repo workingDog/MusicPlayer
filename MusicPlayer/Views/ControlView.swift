@@ -12,7 +12,7 @@ import LRCLIBKit
 struct ControlView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(ColorsModel.self) var colorsModel
-    @Environment(\.networker) private var networker
+    @Environment(\.appleClient) private var appleClient
     @Environment(AppState.self) private var appState
     @Environment(PlayerManager.self) private var playerManager
     
@@ -227,7 +227,7 @@ struct ControlView: View {
             if let artistName = info.artist {
                 term = artistName + " " + info.title
             }
-            artist = try await networker.fetchArtist(for: term)
+            artist = try await appleClient.fetchArtist(for: term)
         } catch {
             AppLogger.logPublic(error)
         }

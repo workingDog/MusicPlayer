@@ -1,11 +1,10 @@
 //
-//  Networker.swift
-//  Musak
+//  AppleClient.swift
 //
 //  Created by Ringo Wathelet on 2026/09/21.
 //
 //
-//  Networker.swift
+//  AppleClient.swift
 //  MusicRadio
 //
 //  Created by Ringo Wathelet on 2025/11/02.
@@ -28,18 +27,18 @@ enum APIError: Swift.Error, LocalizedError {
     }
 }
 
-struct NetworkerKey: EnvironmentKey {
-    static let defaultValue = Networker()
+struct AppleClientKey: EnvironmentKey {
+    static let defaultValue = AppleClient()
 }
 
 extension EnvironmentValues {
-    var networker: Networker {
-        get { self[NetworkerKey.self] }
-        set { self[NetworkerKey.self] = newValue }
+    var appleClient: AppleClient {
+        get { self[AppleClientKey.self] }
+        set { self[AppleClientKey.self] = newValue }
     }
 }
 
-struct Networker {
+struct AppleClient {
 
     // artists
     let itunesServer = URL(string: "https://itunes.apple.com/search")!

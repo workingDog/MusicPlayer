@@ -18,7 +18,7 @@ struct MusicPlayerApp: App {
     
     @AppStorage("appLanguage") private var appLanguage = AppLanguage.systemDefault
     
-    let networker = Networker()
+    let appleClient = AppleClient()
     
     var sharedModelContainer: ModelContainer = {
         let appSupportDir = FileManager.default.urls(
@@ -54,7 +54,7 @@ struct MusicPlayerApp: App {
                 .environment(appState)
                 .environment(playerManager)
                 .environment(voiceSearch)
-                .environment(\.networker, networker)
+                .environment(\.appleClient, appleClient)
                 .environment(\.locale, Locale(identifier: appLanguage))
                 .preferredColorScheme(.light)
                 .onAppear {
@@ -69,11 +69,3 @@ struct MusicPlayerApp: App {
     }
     
 }
-
-/*
- 
- /Users/ringo/Library/Containers/com.ringow.MusicPlayer/Data/Library/
- 
- /Users/ringo/Library/Containers/com.ringow.MusicPlayer/Data/Library/Application%20Support/MusicPlayer.sqlite
- 
- */

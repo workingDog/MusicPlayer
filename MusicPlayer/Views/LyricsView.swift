@@ -11,7 +11,6 @@ import Yams
 
 
 struct LyricsView: View {
-    @Environment(\.networker) private var networker
     @Environment(PlayerManager.self) var playerManager
 
     let yamlDecoder = YAMLDecoder()
@@ -288,7 +287,6 @@ struct SyncedLyricsView: View {
  
  struct LyricsView: View {
  @Environment(PlayerManager.self) private var playerManager
- @Environment(\.networker) private var networker
  
  @State private var isBusy: Bool = false
  

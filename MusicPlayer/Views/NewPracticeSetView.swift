@@ -58,7 +58,7 @@ struct NewPracticeSetView: View {
             
             VStack {
                 
-                NiceTextField(title: "Title", text: $newSet.title).padding(.horizontal, 10)
+                NiceTextField(title: "Title (required)", text: $newSet.title).padding(.horizontal, 10)
                 
                 HStack {
                     Text("\(selectedSongs.count) song\(selectedSongs.count == 1 ? "" : "s") selected")

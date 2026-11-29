@@ -12,6 +12,7 @@ import LRCLIBKit
 // see https://api.betterlyrics.org/
 
 // extension to the LRCLIBKit LyricsFile
+// takes the input LyricsTTML and creates a LyricsFile
 extension LyricsFile {
     
     public init(

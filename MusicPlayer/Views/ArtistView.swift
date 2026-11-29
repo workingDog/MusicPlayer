@@ -11,7 +11,6 @@ import UIKit
 struct ArtistView: View {
     @Environment(PlayerManager.self) var playerManager
     @Environment(ColorsModel.self) var colorsModel
-    @Environment(\.networker) private var networker
     
     var body: some View {
         ZStack {
