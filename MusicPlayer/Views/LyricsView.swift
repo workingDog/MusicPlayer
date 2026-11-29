@@ -16,7 +16,7 @@ struct LyricsView: View {
     let yamlDecoder = YAMLDecoder()
     
     let lyricsClient = LrcClient(
-        lrclibID: "uffDOEor4luWEl3ltIARG5BFdaw29uImqIKBTIHVBYY",
+        lrclibID: "YOUR-LRCLIB-KEY",
         userAgent: "MusicPlayer/1.0"
     )
 
