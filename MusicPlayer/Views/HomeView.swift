@@ -25,7 +25,7 @@ struct HomeView: View {
     @State private var songCount: Int = 0
     @State private var showControl = false
     
-    var title: String = "MusicPlayer"
+    let title = "MusicPlayer"
     
     var rootFolders: [MusicFolder] {
         folders

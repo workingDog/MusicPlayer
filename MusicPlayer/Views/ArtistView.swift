@@ -10,7 +10,6 @@ import UIKit
 
 struct ArtistView: View {
     @Environment(PlayerManager.self) var playerManager
-    @Environment(ColorsModel.self) var colorsModel
     
     var body: some View {
         ZStack {

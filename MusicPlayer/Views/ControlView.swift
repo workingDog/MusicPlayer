@@ -26,7 +26,7 @@ struct ControlView: View {
     
     private let playbackRates: [String] = ["1"]
     
-    let client = LrcClient()
+    let lrcClient = LrcClient()
   
     var body: some View {
         @Bindable var playerManager = playerManager
@@ -237,7 +237,7 @@ struct ControlView: View {
             
             if let artist {
                 let durationSec = artist.trackTimeMillis.map { UInt($0 / 1000) }
-                lyrics = try await client.getLyrics(
+                lyrics = try await lrcClient.getLyrics(
                     trackName: artist.trackName ?? "",
                     artistName: artist.artistName ?? "",
                     albumName: artist.collectionName ?? "",
@@ -246,7 +246,7 @@ struct ControlView: View {
                 song.lyrics.releaseDate = artist.releaseDate
                 song.lyrics.imageData = artist.imageData
             } else {
-                lyrics = try await client.lyrics(for: info, duration: song.duration)
+                lyrics = try await lrcClient.lyrics(for: info, duration: song.duration)
                 song.lyrics.releaseDate = nil
                 song.lyrics.imageData = nil
             }
